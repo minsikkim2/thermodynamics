@@ -20,6 +20,8 @@ export interface XYSeries {
   color: string
   dashed?: boolean
   width?: number
+  /** 선 모양 (기본: 부드러운 곡선, 히스토그램은 'stepAfter') */
+  curve?: 'monotone' | 'linear' | 'stepAfter'
 }
 
 export interface XYMarker {
@@ -66,7 +68,7 @@ export function XYChart({
   const tick = { fill: c.axis, fontSize: 11 }
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <LineChart margin={{ top: 10, right: 16, bottom: 24, left: 8 }}>
+      <LineChart margin={{ top: vLines.some((l) => l.label) ? 22 : 10, right: 16, bottom: 24, left: 8 }}>
         <CartesianGrid stroke={c.grid} strokeDasharray="3 3" />
         {xAreas.map((a, i) => (
           <ReferenceArea
@@ -131,7 +133,7 @@ export function XYChart({
             name={s.name}
             data={s.data}
             dataKey="y"
-            type="monotone"
+            type={s.curve ?? 'monotone'}
             stroke={s.color}
             strokeWidth={s.width ?? 2}
             strokeDasharray={s.dashed ? '5 4' : undefined}

@@ -1,5 +1,9 @@
 import { K_B, R, assertPositive } from './constants'
 import { molarCv, type DegreesOfFreedom } from './internalEnergy'
+import { lnFactorial } from './special'
+
+// 기존 import 경로를 유지하기 위해 다시 내보낸다
+export { lnFactorial }
 
 export interface EntropyChange {
   /** 온도 항 nC_v ln(T₂/T₁) [J/K] */
@@ -27,14 +31,6 @@ export function idealGasEntropyChange(
 }
 
 // ── 미시적 엔트로피 ─────────────────────────────────────
-
-/** ln(n!) – 큰 n에서도 넘치지 않도록 로그를 더한다 */
-export function lnFactorial(n: number): number {
-  if (!Number.isInteger(n) || n < 0) throw new RangeError('n은 0 이상의 정수여야 합니다')
-  let sum = 0
-  for (let i = 2; i <= n; i++) sum += Math.log(i)
-  return sum
-}
 
 /** ln C(N, k) */
 export function lnBinomial(N: number, k: number): number {

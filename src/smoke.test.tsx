@@ -5,6 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { sections } from './tabs/basics/sections'
 import { sections as cycleSections } from './tabs/cycles/sections'
+import { sections as statSections } from './tabs/statistical/sections'
 import { tabs } from './tabs'
 
 /** 모든 탭과 섹션이 런타임 오류 없이 렌더되는지 확인하는 스모크 테스트 */
@@ -51,12 +52,14 @@ describe('스모크: 라우팅과 섹션 렌더', () => {
     })
   }
 
-  for (const s of cycleSections) {
-    it(`/cycles/${s.id} 렌더`, async () => {
-      const errors = await renderAt(`/cycles/${s.id}`)
-      expect(await screen.findByRole('heading', { level: 1, name: s.title })).toBeTruthy()
-      expect(errors.filter((e) => !e.includes('width(0) and height(0)'))).toEqual([])
-    })
+  for (const [tab, list] of [['cycles', cycleSections], ['statistical', statSections]] as const) {
+    for (const s of list) {
+      it(`/${tab}/${s.id} 렌더`, async () => {
+        const errors = await renderAt(`/${tab}/${s.id}`)
+        expect(await screen.findByRole('heading', { level: 1, name: s.title })).toBeTruthy()
+        expect(errors.filter((e) => !e.includes('width(0) and height(0)'))).toEqual([])
+      })
+    }
   }
 
   it('제2법칙 카드에서 카르노 섹션으로 가는 링크', async () => {

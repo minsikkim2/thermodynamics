@@ -24,6 +24,11 @@ export const tabs: TabConfig[] = [
     path: 'cycles',
     component: lazy(() => import('./tabs/cycles/CyclesTab')),
   },
-  { id: 'phase', label: '상평형', path: 'phase' },
+  {
+    id: 'statistical',
+    label: '통계열역학',
+    path: 'statistical',
+    component: lazy(() => import('./tabs/statistical/StatisticalTab')),
+  },
   { id: 'chemical', label: '화학 열역학', path: 'chemical' },
 ]
