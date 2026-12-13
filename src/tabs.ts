@@ -30,5 +30,4 @@ export const tabs: TabConfig[] = [
     path: 'statistical',
     component: lazy(() => import('./tabs/statistical/StatisticalTab')),
   },
-  { id: 'chemical', label: '화학 열역학', path: 'chemical' },
 ]

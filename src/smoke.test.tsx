@@ -6,7 +6,6 @@ import App from './App'
 import { sections } from './tabs/basics/sections'
 import { sections as cycleSections } from './tabs/cycles/sections'
 import { sections as statSections } from './tabs/statistical/sections'
-import { tabs } from './tabs'
 
 /** 모든 탭과 섹션이 런타임 오류 없이 렌더되는지 확인하는 스모크 테스트 */
 beforeAll(() => {
@@ -68,9 +67,10 @@ describe('스모크: 라우팅과 섹션 렌더', () => {
     expect(link.getAttribute('href')).toBe('/cycles/carnot')
   })
 
-  it('준비 중인 탭', async () => {
-    const pending = tabs.find((t) => !t.component)!
-    await renderAt(`/${pending.path}`)
-    expect(await screen.findByText('이 탭은 준비 중입니다.')).toBeTruthy()
+  it('없어진 탭 주소는 첫 탭으로 이동', async () => {
+    await renderAt('/chemical')
+    expect((await screen.findAllByText('기본 개념')).length).toBeGreaterThan(0)
+    expect(screen.queryByText('화학 열역학')).toBeNull()
+    expect(screen.queryByText('이 탭은 준비 중입니다.')).toBeNull()
   })
 })
