@@ -82,7 +82,13 @@ export function EnergyLadder({ levels, probabilities, particles = 60, energyLabe
                 fill={c.series[0]}
                 opacity={0.8}
               />
-              <text x={barX + (probabilities[i] / pMax) * barMax + 4} y={yy + 4} fontSize={10} fill={c.text}>
+              <text
+                x={barX + (probabilities[i] / pMax) * barMax + 4}
+                y={yy + 4}
+                fontSize={10}
+                fill={c.text}
+                data-value={`점유 확률 ${levels[i].label}`}
+              >
                 {pct(probabilities[i] * 100)}%
               </text>
             </g>

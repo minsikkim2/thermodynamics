@@ -25,3 +25,10 @@ dist-ssr
 
 # Claude Code local config
 .claude/
+portfolio/.render/
+portfolio/~$*
+
+# 포트폴리오: 개인정보가 들어간 결과물과 로컬 전용 자료
+portfolio/personal.json
+portfolio/portfolio.pptx
+portfolio/images/notes_p*.png
