@@ -1,0 +1,484 @@
+{
+  "generatedAt": "2026-12-13T13:53:57.654Z",
+  "app": "https://minsikkim2.github.io/thermodynamics",
+  "viewport": "1600x900 @2x, light",
+  "pageErrors": [],
+  "shots": {
+    "01_main": {
+      "title": "메인 화면 전체 (기본 개념 · 이상기체)",
+      "file": "images/01_main.png",
+      "path": "/basics/ideal-gas?seed=7",
+      "url": "https://minsikkim2.github.io/thermodynamics/basics/ideal-gas?seed=7",
+      "capture": "full-page",
+      "readouts": {
+        "압력 P=nRT/V": "124.7 kPa"
+      },
+      "values": {},
+      "footers": [],
+      "energyBars": []
+    },
+    "02_tab_basics": {
+      "title": "기본 개념 탭 첫 화면",
+      "file": "images/02_tab_basics.png",
+      "path": "/basics/ideal-gas?seed=7",
+      "url": "https://minsikkim2.github.io/thermodynamics/basics/ideal-gas?seed=7",
+      "capture": "viewport",
+      "readouts": {
+        "압력 P=nRT/V": "124.7 kPa"
+      },
+      "values": {},
+      "footers": [],
+      "energyBars": []
+    },
+    "03_tab_cycles": {
+      "title": "열기관과 사이클 탭 첫 화면",
+      "file": "images/03_tab_cycles.png",
+      "path": "/cycles/carnot?Th=600&Tc=300&ratio=2",
+      "url": "https://minsikkim2.github.io/thermodynamics/cycles/carnot?Th=600&Tc=300&ratio=2",
+      "capture": "viewport",
+      "readouts": {
+        "고온에서 받은 열 Q_h": "3,457.7 J",
+        "저온으로 버린 열 Q_c": "1,728.8 J",
+        "순일 W_net = Q_h − Q_c": "1,728.8 J",
+        "η = W_net / Q_h (에너지로 계산)": "50 %",
+        "η = 1 − T_c / T_h (온도로 계산)": "50 %"
+      },
+      "values": {},
+      "footers": [],
+      "energyBars": []
+    },
+    "04_tab_statistical": {
+      "title": "통계열역학 탭 첫 화면",
+      "file": "images/04_tab_statistical.png",
+      "path": "/statistical/microstates?N=3&q=4",
+      "url": "https://minsikkim2.github.io/thermodynamics/statistical/microstates?N=3&q=4",
+      "capture": "viewport",
+      "readouts": {
+        "S / k_B = ln Ω": "2.708",
+        "가장 확률 높은 q_A": "36",
+        "봉우리 상대 폭 σ/q": "9.29 %",
+        "평형 온도 k_BT / ε = 1 / (∂ln Ω/∂q)": "1.726",
+        "양자 크기 ε = 10 meV라면": "200 K"
+      },
+      "values": {
+        "봉우리 기울기": "∂ln Ω_A/∂q_A = 0.5847 ≈ ∂ln Ω_B/∂q_B = 0.5741"
+      },
+      "footers": [
+        "칸 하나가 진동자 하나, 점 하나가 에너지 양자 ε 하나입니다."
+      ],
+      "energyBars": []
+    },
+    "05_path_isothermal": {
+      "title": "같은 시작·끝 상태 – 등온 경로",
+      "file": "images/05_path_isothermal.png",
+      "path": "/basics/heat-work?process=isothermal&f=3&n=1&V1=10&T1=300&V2=25",
+      "url": "https://minsikkim2.github.io/thermodynamics/basics/heat-work?process=isothermal&f=3&n=1&V1=10&T1=300&V2=25",
+      "capture": "process-view",
+      "readouts": {
+        "끝 온도 T₂": "300 K",
+        "끝 압력 P₂": "100 kPa",
+        "ΔU": "0 kJ",
+        "Q − W": "0 kJ"
+      },
+      "values": {},
+      "footers": [
+        "색칠된 면적 = 계가 한 일 W. 온도 일정: 흡수한 열이 모두 일로 나간다."
+      ],
+      "energyBars": [
+        [
+          {
+            "name": "Q (열)",
+            "value": 2.2854123434405174,
+            "unit": "kJ"
+          },
+          {
+            "name": "W (일)",
+            "value": 2.2854123434405174,
+            "unit": "kJ"
+          },
+          {
+            "name": "ΔU",
+            "value": 0,
+            "unit": "kJ"
+          }
+        ]
+      ]
+    },
+    "06_path_isobaric_isochoric": {
+      "title": "같은 시작·끝 상태 – 등압→등적 경로",
+      "file": "images/06_path_isobaric_isochoric.png",
+      "path": "/basics/heat-work?process=isobaricIsochoric&f=3&n=1&V1=10&T1=300&V2=25",
+      "url": "https://minsikkim2.github.io/thermodynamics/basics/heat-work?process=isobaricIsochoric&f=3&n=1&V1=10&T1=300&V2=25",
+      "capture": "process-view",
+      "readouts": {
+        "끝 온도 T₂": "300 K",
+        "끝 압력 P₂": "100 kPa",
+        "ΔU": "0 kJ",
+        "Q − W": "0 kJ"
+      },
+      "values": {},
+      "footers": [
+        "색칠된 면적 = 계가 한 일 W. 등온과 같은 끝 상태 (V₂, T₁)로 가는 다른 경로: 등압 팽창 후 등적 냉각. 점선은 같은 시작·끝 상태를 잇는 등온 경로입니다. 두 경로를 번갈아 눌러 면적(W)을 비교해 보세요."
+      ],
+      "energyBars": [
+        [
+          {
+            "name": "Q (열)",
+            "value": 3.7413000000000003,
+            "unit": "kJ"
+          },
+          {
+            "name": "W (일)",
+            "value": 3.7413,
+            "unit": "kJ"
+          },
+          {
+            "name": "ΔU",
+            "value": 0,
+            "unit": "kJ"
+          }
+        ]
+      ]
+    },
+    "07_enthalpy_heat_split": {
+      "title": "등압 가열: 공급한 열 = ΔU + PΔV",
+      "file": "images/07_enthalpy_heat_split.png",
+      "path": "/basics/enthalpy?f=3&n=1&dT=100",
+      "url": "https://minsikkim2.github.io/thermodynamics/basics/enthalpy?f=3&n=1&dT=100",
+      "capture": "heat-split",
+      "readouts": {
+        "C_v": "12.47 J/(mol·K)",
+        "C_p": "20.79 J/(mol·K)",
+        "ΔH = nC_pΔT": "2.079 kJ",
+        "등적 가열 ΔT = Q / (nC_v)": "160.4 K",
+        "등압 가열 ΔT = Q / (nC_p)": "96.2 K"
+      },
+      "values": {},
+      "footers": [
+        "등압 가열에서는 공급한 열 중 일부가 팽창하는 일(PΔV)로 빠져나가므로, 같은 ΔT를 얻으려면 더 많은 열이 필요합니다."
+      ],
+      "energyBars": []
+    },
+    "08_gibbs_dG_T": {
+      "title": "ΔG–T 그래프와 T* (물이 끓음)",
+      "file": "images/08_gibbs_dG_T.png",
+      "path": "/basics/gibbs?dH=40.7&dS=109&T=298",
+      "url": "https://minsikkim2.github.io/thermodynamics/basics/gibbs?dH=40.7&dS=109&T=298",
+      "capture": "gibbs-view",
+      "readouts": {},
+      "values": {
+        "ΔG": "+8.22 kJ/mol",
+        "자발성": "비자발적 (ΔG > 0)",
+        "T*": "T* = ΔH/ΔS = 373.4 K (100.2 °C)"
+      },
+      "footers": [
+        "초록 음영: ΔG < 0 (자발적)인 온도 구간. 기울기는 −ΔS, T = 0에서의 절편은 ΔH입니다."
+      ],
+      "energyBars": []
+    },
+    "09_carnot_ratio2": {
+      "title": "카르노 사이클 (T_h = 600 K, T_c = 300 K, V₂/V₁ = 2)",
+      "file": "images/09_carnot_ratio2.png",
+      "path": "/cycles/carnot?f=3&n=1&Th=600&Tc=300&V1=5&ratio=2&p=0.5",
+      "url": "https://minsikkim2.github.io/thermodynamics/cycles/carnot?f=3&n=1&Th=600&Tc=300&V1=5&ratio=2&p=0.5",
+      "capture": "cycle-view",
+      "readouts": {
+        "고온에서 받은 열 Q_h": "3,457.7 J",
+        "저온으로 버린 열 Q_c": "1,728.8 J",
+        "순일 W_net = Q_h − Q_c": "1,728.8 J",
+        "η = W_net / Q_h (에너지로 계산)": "50 %",
+        "η = 1 − T_c / T_h (온도로 계산)": "50 %"
+      },
+      "values": {},
+      "footers": [],
+      "energyBars": []
+    },
+    "10_carnot_ratio2_results": {
+      "title": "카르노 사이클 결과 (V₂/V₁ = 2)",
+      "file": "images/10_carnot_ratio2_results.png",
+      "path": "/cycles/carnot?f=3&n=1&Th=600&Tc=300&V1=5&ratio=2&p=0.5",
+      "url": "https://minsikkim2.github.io/thermodynamics/cycles/carnot?f=3&n=1&Th=600&Tc=300&V1=5&ratio=2&p=0.5",
+      "capture": "results",
+      "readouts": {
+        "고온에서 받은 열 Q_h": "3,457.7 J",
+        "저온으로 버린 열 Q_c": "1,728.8 J",
+        "순일 W_net = Q_h − Q_c": "1,728.8 J",
+        "η = W_net / Q_h (에너지로 계산)": "50 %",
+        "η = 1 − T_c / T_h (온도로 계산)": "50 %"
+      },
+      "values": {},
+      "footers": [],
+      "energyBars": []
+    },
+    "11_carnot_ratio4": {
+      "title": "카르노 사이클 (같은 온도, V₂/V₁ = 4)",
+      "file": "images/11_carnot_ratio4.png",
+      "path": "/cycles/carnot?f=3&n=1&Th=600&Tc=300&V1=5&ratio=4&p=0.5",
+      "url": "https://minsikkim2.github.io/thermodynamics/cycles/carnot?f=3&n=1&Th=600&Tc=300&V1=5&ratio=4&p=0.5",
+      "capture": "cycle-view",
+      "readouts": {
+        "고온에서 받은 열 Q_h": "6,915.4 J",
+        "저온으로 버린 열 Q_c": "3,457.7 J",
+        "순일 W_net = Q_h − Q_c": "3,457.7 J",
+        "η = W_net / Q_h (에너지로 계산)": "50 %",
+        "η = 1 − T_c / T_h (온도로 계산)": "50 %"
+      },
+      "values": {},
+      "footers": [],
+      "energyBars": []
+    },
+    "12_carnot_ratio4_results": {
+      "title": "카르노 사이클 결과 (V₂/V₁ = 4)",
+      "file": "images/12_carnot_ratio4_results.png",
+      "path": "/cycles/carnot?f=3&n=1&Th=600&Tc=300&V1=5&ratio=4&p=0.5",
+      "url": "https://minsikkim2.github.io/thermodynamics/cycles/carnot?f=3&n=1&Th=600&Tc=300&V1=5&ratio=4&p=0.5",
+      "capture": "results",
+      "readouts": {
+        "고온에서 받은 열 Q_h": "6,915.4 J",
+        "저온으로 버린 열 Q_c": "3,457.7 J",
+        "순일 W_net = Q_h − Q_c": "3,457.7 J",
+        "η = W_net / Q_h (에너지로 계산)": "50 %",
+        "η = 1 − T_c / T_h (온도로 계산)": "50 %"
+      },
+      "values": {},
+      "footers": [],
+      "energyBars": []
+    },
+    "13_two_solids_small": {
+      "title": "두 아인슈타인 고체 – 작은 N (N_A = 30, N_B = 20, q = 60)",
+      "file": "images/13_two_solids_small.png",
+      "path": "/statistical/microstates?NA=30&NB=20&qTotal=60",
+      "url": "https://minsikkim2.github.io/thermodynamics/statistical/microstates?NA=30&NB=20&qTotal=60",
+      "capture": "two-solids-prob",
+      "readouts": {
+        "S / k_B = ln Ω": "2.708",
+        "가장 확률 높은 q_A": "36",
+        "봉우리 상대 폭 σ/q": "9.29 %",
+        "평형 온도 k_BT / ε = 1 / (∂ln Ω/∂q)": "1.726",
+        "양자 크기 ε = 10 meV라면": "200 K"
+      },
+      "values": {
+        "봉우리 기울기": "∂ln Ω_A/∂q_A = 0.5847 ≈ ∂ln Ω_B/∂q_B = 0.5741"
+      },
+      "footers": [],
+      "energyBars": []
+    },
+    "14_two_solids_large": {
+      "title": "두 아인슈타인 고체 – 큰 N (N_A = 600, N_B = 400, q = 1200)",
+      "file": "images/14_two_solids_large.png",
+      "path": "/statistical/microstates?NA=600&NB=400&qTotal=1200",
+      "url": "https://minsikkim2.github.io/thermodynamics/statistical/microstates?NA=600&NB=400&qTotal=1200",
+      "capture": "two-solids-prob",
+      "readouts": {
+        "S / k_B = ln Ω": "2.708",
+        "가장 확률 높은 q_A": "720",
+        "봉우리 상대 폭 σ/q": "2.1 %",
+        "평형 온도 k_BT / ε = 1 / (∂ln Ω/∂q)": "1.653",
+        "양자 크기 ε = 10 meV라면": "192 K"
+      },
+      "values": {
+        "봉우리 기울기": "∂ln Ω_A/∂q_A = 0.6051 ≈ ∂ln Ω_B/∂q_B = 0.6045"
+      },
+      "footers": [],
+      "energyBars": []
+    },
+    "15_exchange_start": {
+      "title": "에너지 교환 – 시작 (교환 0회)",
+      "file": "images/15_exchange_start.png",
+      "path": "/statistical/exchange?N=1000&a=3&seed=42&t=0",
+      "url": "https://minsikkim2.github.io/thermodynamics/statistical/exchange?N=1000&a=3&seed=42&t=0",
+      "capture": "histogram",
+      "readouts": {
+        "입자당 교환 횟수": "0",
+        "평형 온도 k_BT/ε": "3.476",
+        "현재 분포의 ln Ω": "0",
+        "전체 미시상태 수 ln Ω(N, q)": "2,243.7",
+        "현재 / 전체": "0 %"
+      },
+      "values": {},
+      "footers": [],
+      "energyBars": []
+    },
+    "16_exchange_mid": {
+      "title": "에너지 교환 – 중간 (입자당 3회)",
+      "file": "images/16_exchange_mid.png",
+      "path": "/statistical/exchange?N=1000&a=3&seed=42&t=3",
+      "url": "https://minsikkim2.github.io/thermodynamics/statistical/exchange?N=1000&a=3&seed=42&t=3",
+      "capture": "histogram",
+      "readouts": {
+        "입자당 교환 횟수": "3",
+        "평형 온도 k_BT/ε": "3.476",
+        "현재 분포의 ln Ω": "2,061.4",
+        "전체 미시상태 수 ln Ω(N, q)": "2,243.7",
+        "현재 / 전체": "91.9 %"
+      },
+      "values": {},
+      "footers": [],
+      "energyBars": []
+    },
+    "17_exchange_converged": {
+      "title": "에너지 교환 – 수렴 (입자당 300회)",
+      "file": "images/17_exchange_converged.png",
+      "path": "/statistical/exchange?N=1000&a=3&seed=42&t=300",
+      "url": "https://minsikkim2.github.io/thermodynamics/statistical/exchange?N=1000&a=3&seed=42&t=300",
+      "capture": "histogram",
+      "readouts": {
+        "입자당 교환 횟수": "300",
+        "평형 온도 k_BT/ε": "3.476",
+        "현재 분포의 ln Ω": "2,192.5",
+        "전체 미시상태 수 ln Ω(N, q)": "2,243.7",
+        "현재 / 전체": "97.7 %"
+      },
+      "values": {},
+      "footers": [],
+      "energyBars": []
+    },
+    "18_exchange_ln_omega": {
+      "title": "에너지 교환 – ln Ω 증가와 포화",
+      "file": "images/18_exchange_ln_omega.png",
+      "path": "/statistical/exchange?N=1000&a=3&seed=42&t=300",
+      "url": "https://minsikkim2.github.io/thermodynamics/statistical/exchange?N=1000&a=3&seed=42&t=300",
+      "capture": "ln-omega",
+      "readouts": {
+        "입자당 교환 횟수": "300",
+        "평형 온도 k_BT/ε": "3.476",
+        "현재 분포의 ln Ω": "2,192.5",
+        "전체 미시상태 수 ln Ω(N, q)": "2,243.7",
+        "현재 / 전체": "97.7 %"
+      },
+      "values": {},
+      "footers": [
+        "전체 양자 수가 고정이므로 계 전체의 Ω(N, q)는 변하지 않습니다. 증가하는 것은 '현재 에너지 분포 {n_k}'를 만드는 미시상태 수이고, 평형 분포가 전체 미시상태의 압도적 다수를 차지합니다."
+      ],
+      "energyBars": []
+    },
+    "19_boltzmann_low_T": {
+      "title": "등간격 준위의 볼츠만 분포 – 저온 (T = 100 K)",
+      "file": "images/19_boltzmann_low_T.png",
+      "path": "/statistical/boltzmann?preset=harmonic&eps=25&levels=6&T=100",
+      "url": "https://minsikkim2.github.io/thermodynamics/statistical/boltzmann?preset=harmonic&eps=25&levels=6&T=100",
+      "capture": "ladder-view",
+      "readouts": {
+        "k_BT / ε": "0.345",
+        "k_BT": "8.62 meV",
+        "Z": "1.058",
+        "가장 많이 점유된 준위": "n=0"
+      },
+      "values": {},
+      "footers": [
+        "점 60개를 확률에 비례해 각 준위에 배치했습니다."
+      ],
+      "energyBars": []
+    },
+    "20_boltzmann_high_T": {
+      "title": "등간격 준위의 볼츠만 분포 – 고온 (T = 1500 K)",
+      "file": "images/20_boltzmann_high_T.png",
+      "path": "/statistical/boltzmann?preset=harmonic&eps=25&levels=6&T=1500",
+      "url": "https://minsikkim2.github.io/thermodynamics/statistical/boltzmann?preset=harmonic&eps=25&levels=6&T=1500",
+      "capture": "ladder-view",
+      "readouts": {
+        "k_BT / ε": "5.17",
+        "k_BT": "129.26 meV",
+        "Z": "3.905",
+        "가장 많이 점유된 준위": "n=0"
+      },
+      "values": {},
+      "footers": [
+        "점 60개를 확률에 비례해 각 준위에 배치했습니다."
+      ],
+      "energyBars": []
+    },
+    "21_rotor": {
+      "title": "회전 준위 (g_J = 2J + 1): 점유 최대가 바닥 상태가 아님",
+      "file": "images/21_rotor.png",
+      "path": "/statistical/boltzmann?preset=rotor&eps=5&levels=5&T=300",
+      "url": "https://minsikkim2.github.io/thermodynamics/statistical/boltzmann?preset=rotor&eps=5&levels=5&T=300",
+      "capture": "ladder-view",
+      "readouts": {
+        "k_BT / ε": "5.17",
+        "k_BT": "25.85 meV",
+        "Z": "5.48",
+        "가장 많이 점유된 준위": "J=1"
+      },
+      "values": {},
+      "footers": [
+        "점 60개를 확률에 비례해 각 준위에 배치했습니다."
+      ],
+      "energyBars": []
+    },
+    "22_schottky": {
+      "title": "2준위계 C_v의 쇼트키 봉우리",
+      "file": "images/22_schottky.png",
+      "path": "/statistical/partition-function?preset=twoLevel&eps=20&T=97",
+      "url": "https://minsikkim2.github.io/thermodynamics/statistical/partition-function?preset=twoLevel&eps=20&T=97",
+      "capture": "Cv-chart",
+      "readouts": {
+        "k_BT / ε": "0.418",
+        "Z (유효 상태 수)": "1.091",
+        "U / ε": "0.084",
+        "C_v / k_B": "0.439",
+        "S / k_B": "0.288",
+        "F / ε": "-0.037"
+      },
+      "values": {},
+      "footers": [
+        "쇼트키 봉우리: k_BT ≈ 0.417ε → T ≈ 97 K"
+      ],
+      "energyBars": []
+    },
+    "23_harmonic_U": {
+      "title": "조화 진동자: 고온에서 U → k_BT",
+      "file": "images/23_harmonic_U.png",
+      "path": "/statistical/partition-function?preset=harmonic&eps=20&T=1000",
+      "url": "https://minsikkim2.github.io/thermodynamics/statistical/partition-function?preset=harmonic&eps=20&T=1000",
+      "capture": "U-chart",
+      "readouts": {
+        "k_BT / ε": "4.309",
+        "Z (유효 상태 수)": "4.828",
+        "U / ε": "3.828",
+        "C_v / k_B": "0.996",
+        "S / k_B": "2.463",
+        "F / ε": "-6.784"
+      },
+      "values": {},
+      "footers": [
+        "점선: 고전 극한 U = k_BT"
+      ],
+      "energyBars": []
+    },
+    "24_maxwell_he_co2": {
+      "title": "맥스웰-볼츠만 속력 분포: He vs CO₂ (T = 300 K)",
+      "file": "images/24_maxwell_he_co2.png",
+      "path": "/statistical/maxwell?gas=he&vs=co2&T=300&seed=1",
+      "url": "https://minsikkim2.github.io/thermodynamics/statistical/maxwell?gas=he&vs=co2&T=300&seed=1",
+      "capture": "speed-distribution",
+      "readouts": {
+        "최빈 속력 v_p": "1,116 m/s",
+        "평균 속력 v̄": "1,260 m/s",
+        "rms 속력 v_rms": "1,367 m/s"
+      },
+      "values": {},
+      "footers": [
+        "┆ 최빈 v_p┆ 평균 v̄┆ rms v_rms"
+      ],
+      "energyBars": []
+    },
+    "24b_maxwell_co2_values": {
+      "title": "CO₂ 특징 속력 (수치만)",
+      "file": null,
+      "path": "/statistical/maxwell?gas=co2&T=300&seed=1",
+      "url": "https://minsikkim2.github.io/thermodynamics/statistical/maxwell?gas=co2&T=300&seed=1",
+      "capture": "viewport",
+      "readouts": {
+        "최빈 속력 v_p": "337 m/s",
+        "평균 속력 v̄": "380 m/s",
+        "rms 속력 v_rms": "412 m/s"
+      },
+      "values": {},
+      "footers": [
+        "┆ 최빈 v_p┆ 평균 v̄┆ rms v_rms"
+      ],
+      "energyBars": []
+    }
+  }
+}

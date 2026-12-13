@@ -34,7 +34,8 @@ export function FormulaBlock({ tex, caption, highlight = false }: FormulaBlockPr
           : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900',
       ].join(' ')}
     >
-      <Tex tex={tex} display className="block" />
+      {/* 좁은 화면에서 긴 수식이 잘리지 않도록 가로 스크롤 */}
+      <Tex tex={tex} display className="block overflow-x-auto overflow-y-hidden" />
       {caption && (
         <figcaption className="pb-1 text-center text-xs text-slate-500 dark:text-slate-400">
           {caption}

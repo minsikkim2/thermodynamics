@@ -1,6 +1,9 @@
 import { useChartTheme } from '../../../hooks/useChartTheme'
 import { useElementWidth } from '../../../hooks/useElementWidth'
 import { fmt } from '../../../lib/format'
+
+/** 확률 % 표기: 작은 값도 0%로 뭉개지지 않게 (0.017% 등) */
+const pct = (x: number) => (x >= 0.1 ? fmt(x, 1) : fmt(x, 3))
 import type { EnergyLevel } from '../../../physics/statistical/levels'
 
 interface Props {
@@ -80,7 +83,7 @@ export function EnergyLadder({ levels, probabilities, particles = 60, energyLabe
                 opacity={0.8}
               />
               <text x={barX + (probabilities[i] / pMax) * barMax + 4} y={yy + 4} fontSize={10} fill={c.text}>
-                {fmt(probabilities[i] * 100, 1)}%
+                {pct(probabilities[i] * 100)}%
               </text>
             </g>
           )

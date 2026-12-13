@@ -198,7 +198,7 @@ export default function Microstates() {
       <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm leading-relaxed text-green-900 dark:border-green-900 dark:bg-green-950/30 dark:text-green-100">
           <p className="font-semibold">봉우리(평형)에서</p>
-          <p className="mt-1 tabular-nums">
+          <p data-value="봉우리 기울기" className="mt-1 tabular-nums">
             ∂ln Ω_A/∂q_A = {fmt(two.slopeA, 4)} &nbsp;≈&nbsp; ∂ln Ω_B/∂q_B = {fmt(two.slopeB, 4)}
           </p>
           <p className="mt-2">

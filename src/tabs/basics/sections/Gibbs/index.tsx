@@ -110,7 +110,7 @@ export default function Gibbs() {
         <>ΔS를 0에 가깝게 하면 그래프가 수평에 가까워져 온도의 영향이 사라집니다.</>,
       ]}
     >
-      <div className="grid gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
+      <div data-capture="gibbs-view" className="grid gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <ControlPanel>
           <div className="flex flex-wrap gap-1.5">
             {PRESETS.map((p) => (
@@ -142,14 +142,14 @@ export default function Gibbs() {
           />
           <div className={`rounded-lg border px-3 py-3 ${tone}`}>
             <div className="text-xs opacity-80">ΔG = ΔH − TΔS</div>
-            <div className="text-2xl font-bold tabular-nums">
+            <div data-value="ΔG" className="text-2xl font-bold tabular-nums">
               {fmtSigned(dG, 2)} <span className="text-sm font-normal">kJ/mol</span>
             </div>
-            <div className="mt-1 text-sm font-semibold">
+            <div data-value="자발성" className="mt-1 text-sm font-semibold">
               {state === 'spontaneous' ? '자발적 (ΔG < 0)' : state === 'nonspontaneous' ? '비자발적 (ΔG > 0)' : '평형 (ΔG = 0)'}
             </div>
           </div>
-          <p className="text-xs text-slate-500">
+          <p data-value="T*" className="text-xs text-slate-500">
             {Tstar !== null
               ? `T* = ΔH/ΔS = ${fmt(Tstar, 1)} K (${fmt(kelvinToCelsius(Tstar), 1)} °C)`
               : '양의 온도에서 ΔG의 부호가 바뀌지 않습니다.'}
@@ -157,6 +157,7 @@ export default function Gibbs() {
         </ControlPanel>
 
         <PlotPanel
+          capture="dG-T"
           title="ΔG–T 그래프"
           height={340}
           footer="초록 음영: ΔG < 0 (자발적)인 온도 구간. 기울기는 −ΔS, T = 0에서의 절편은 ΔH입니다."

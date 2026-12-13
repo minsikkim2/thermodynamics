@@ -64,7 +64,7 @@ export default function Maxwell() {
     series.push({
       name: `이론 f(v) — ${g.formula}`,
       data: maxwellCurve(moleculeMass(g.molarMass), T, vMax).map((p) => ({ x: p.v, y: p.f * 1000 })),
-      color: compared.length === 1 ? c.work : c.series[(i + 2) % c.series.length],
+      color: compared.length === 1 ? c.alt : c.series[(i + 2) % c.series.length],
       dashed: true,
       width: compared.length === 1 ? 2.5 : 1.2,
     })
@@ -153,6 +153,7 @@ export default function Maxwell() {
         </ControlPanel>
         <PlotPanel
           capture="speed-distribution"
+          className="self-start"
           title={`${gas.formula}의 속력 분포 (T = ${fmt(T, 0)} K)`}
           height={380}
           footer={

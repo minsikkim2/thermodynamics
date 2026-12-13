@@ -19,6 +19,8 @@ export function EnergyBars({ bars, unit, digits = 2 }: Props) {
   const c = useChartTheme()
   const maxAbs = Math.max(...bars.map((b) => Math.abs(b.value)), 1e-9)
   return (
+    // data-energy-bars: 캡처 스크립트가 막대에 찍힌 값을 그대로 읽어 가도록
+    <div className="h-full" data-energy-bars={JSON.stringify(bars.map((b) => ({ name: b.name, value: b.value, unit })))}>
     <ResponsiveContainer width="100%" height="100%">
       <BarChart data={bars} margin={{ top: 20, right: 12, bottom: 4, left: 8 }}>
         <CartesianGrid stroke={c.grid} strokeDasharray="3 3" vertical={false} />
@@ -46,5 +48,6 @@ export function EnergyBars({ bars, unit, digits = 2 }: Props) {
         </Bar>
       </BarChart>
     </ResponsiveContainer>
+    </div>
   )
 }

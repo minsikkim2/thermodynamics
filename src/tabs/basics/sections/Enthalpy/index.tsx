@@ -73,7 +73,7 @@ export default function Enthalpy() {
         </>,
       ]}
     >
-      <div className="grid gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
+      <div className="grid gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]" data-capture="heat-split">
         <ControlPanel>
           <SegmentedControl
             ariaLabel="기체 종류"
@@ -94,6 +94,7 @@ export default function Enthalpy() {
         </ControlPanel>
 
         <PlotPanel
+          capture="heat-split-bars"
           title="공급한 열은 어디로 가는가? (같은 ΔT)"
           height={300}
           footer="등압 가열에서는 공급한 열 중 일부가 팽창하는 일(PΔV)로 빠져나가므로, 같은 ΔT를 얻으려면 더 많은 열이 필요합니다."
@@ -124,7 +125,7 @@ export default function Enthalpy() {
         </PlotPanel>
       </div>
 
-      <PlotPanel title="같은 열을 주면 온도는 얼마나 오를까?">
+      <PlotPanel title="같은 열을 주면 온도는 얼마나 오를까?" capture="same-heat">
         <div className="grid items-center gap-4 md:grid-cols-[18rem_minmax(0,1fr)]">
           <ParameterSlider label="공급한 열 Q" unit="J" min={100} max={10000} step={100} value={Qsame} onChange={setQsame} digits={0} />
           <div className="grid grid-cols-2 gap-2">

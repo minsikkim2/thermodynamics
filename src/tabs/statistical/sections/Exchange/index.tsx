@@ -205,7 +205,7 @@ export default function Exchange() {
           <p className="text-xs text-slate-500">총에너지 = {N * initial}ε (항상 일정)</p>
         </ControlPanel>
 
-        <PlotPanel title="에너지 히스토그램과 이론적 볼츠만 분포" height={320} capture="histogram">
+        <PlotPanel title="에너지 히스토그램과 이론적 볼츠만 분포" height={320} capture="histogram" className="self-start">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={hist} margin={{ top: 8, right: 12, bottom: 18, left: 0 }}>
               <CartesianGrid stroke={c.grid} strokeDasharray="3 3" vertical={false} />

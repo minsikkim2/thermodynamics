@@ -16,6 +16,8 @@ const palettes = {
     accent: '#7c3aed',
     warn: '#d97706',
     muted: '#94a3b8',
+    /** 비교용 보조 색 (청록) */
+    alt: '#0d9488',
     series: ['#2563eb', '#dc2626', '#16a34a', '#d97706', '#7c3aed'],
   },
   dark: {
@@ -29,6 +31,7 @@ const palettes = {
     accent: '#a78bfa',
     warn: '#fbbf24',
     muted: '#64748b',
+    alt: '#2dd4bf',
     series: ['#60a5fa', '#f87171', '#4ade80', '#fbbf24', '#a78bfa'],
   },
 }

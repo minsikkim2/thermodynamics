@@ -118,7 +118,7 @@ export default function IdealGas() {
           <FormulaBlock tex="PV = nRT" caption="이상기체 상태방정식" highlight />
           <FormulaBlock tex="R = 8.314\ \mathrm{J/(mol\cdot K)}" caption="기체 상수" />
           <FormulaBlock
-            tex="\text{등온: } PV=\text{일정}\quad \text{등압: } V\propto T\quad \text{등적: } P\propto T"
+            tex="\begin{gathered}\text{등온: } PV=\text{일정}\\ \text{등압: } V\propto T,\quad \text{등적: } P\propto T\end{gathered}"
             caption="한 변수를 고정했을 때 나머지 두 변수의 관계"
           />
         </>

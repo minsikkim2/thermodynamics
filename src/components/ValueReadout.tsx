@@ -20,9 +20,9 @@ const toneClass: Record<NonNullable<Props['tone']>, string> = {
 /** 계산값 표시 카드 */
 export function ValueReadout({ label, value, unit, sub, tone = 'default' }: Props) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-slate-900/60">
-      <div className="text-xs text-slate-500 dark:text-slate-400">{label}</div>
-      <div className={`text-lg font-semibold tabular-nums ${toneClass[tone]}`}>
+    <div data-readout className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-slate-900/60">
+      <div data-readout-label className="text-xs text-slate-500 dark:text-slate-400">{label}</div>
+      <div data-readout-value className={`text-lg font-semibold tabular-nums ${toneClass[tone]}`}>
         {value}
         {unit && <span className="ml-1 text-sm font-normal text-slate-500 dark:text-slate-400">{unit}</span>}
       </div>
