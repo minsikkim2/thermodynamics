@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Bar, BarChart, CartesianGrid, Legend, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { EnergyBars } from '../../../../components/EnergyBars'
 import { FormulaBlock, Tex } from '../../../../components/FormulaBlock'
@@ -12,6 +12,7 @@ import { fmt, fmtSigned, litersToM3 } from '../../../../lib/format'
 import { expansionEntropy, idealGasEntropyChange, type ExpansionKind } from '../../../../physics/entropy'
 import type { DegreesOfFreedom } from '../../../../physics/internalEnergy'
 import { DiffusionSim } from './DiffusionSim'
+import { num, oneOf, useQueryState } from '../../../../hooks/useQueryState'
 
 const EXPANSIONS: { kind: ExpansionKind; label: string }[] = [
   { kind: 'reversible', label: '가역 등온 팽창' },
@@ -22,15 +23,15 @@ const EXPANSIONS: { kind: ExpansionKind; label: string }[] = [
 export default function Entropy() {
   const c = useChartTheme()
   // 거시적
-  const [f, setF] = useState<DegreesOfFreedom>(3)
-  const [n, setN] = useState(1)
-  const [T1, setT1] = useState(300)
-  const [T2, setT2] = useState(450)
-  const [V1, setV1] = useState(10)
-  const [V2, setV2] = useState(20)
+  const [f, setF] = useQueryState<DegreesOfFreedom>('f', 3, oneOf([3, 5] as const))
+  const [n, setN] = useQueryState('n', 1, num(0.2, 5))
+  const [T1, setT1] = useQueryState('T1', 300, num(50, 1000))
+  const [T2, setT2] = useQueryState('T2', 450, num(50, 1000))
+  const [V1, setV1] = useQueryState('V1', 10, num(1, 50))
+  const [V2, setV2] = useQueryState('V2', 20, num(1, 50))
   // 우주
-  const [ratio, setRatio] = useState(2)
-  const [Tu, setTu] = useState(300)
+  const [ratio, setRatio] = useQueryState('ratio', 2, num(1.1, 5))
+  const [Tu, setTu] = useQueryState('Tu', 300, num(100, 1000))
 
   const dS = idealGasEntropyChange(f, n, T1, T2, litersToM3(V1), litersToM3(V2))
 

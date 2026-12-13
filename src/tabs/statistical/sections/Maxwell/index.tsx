@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { FormulaBlock, Tex } from '../../../../components/FormulaBlock'
 import { InternalLink } from '../../../../components/InternalLink'
 import { ParameterSlider } from '../../../../components/ParameterSlider'
@@ -8,6 +8,7 @@ import { SegmentedControl } from '../../../../components/SegmentedControl'
 import { ValueReadout } from '../../../../components/ValueReadout'
 import { XYChart, type XYSeries } from '../../../../components/XYChart'
 import { useChartTheme } from '../../../../hooks/useChartTheme'
+import { int, num, oneOf, useQueryState } from '../../../../hooks/useQueryState'
 import { fmt } from '../../../../lib/format'
 import { kelvinToCelsius } from '../../../../physics/constants'
 import { mulberry32 } from '../../../../physics/statistical/exchange'
@@ -15,20 +16,25 @@ import { GASES, characteristicSpeeds, maxwellCurve, moleculeMass } from '../../.
 import { maxwellSpeedFactor } from '../../../../sim/random'
 
 const BINS = 40
+const GAS_IDS = GASES.map((g) => g.id)
+/** 겹쳐 그릴 비교 기체: 없음 / 모든 기체 / 특정 기체 하나 */
+const VS_OPTIONS = ['none', 'all', ...GAS_IDS]
 
 export default function Maxwell() {
   const c = useChartTheme()
-  const [gasId, setGasId] = useState('n2')
-  const [T, setT] = useState(300)
-  const [samples, setSamples] = useState(2000)
-  const [seed, setSeed] = useState(1)
-  const [compare, setCompare] = useState(false)
+  const [gasId, setGasId] = useQueryState('gas', 'n2', oneOf(GAS_IDS))
+  const [T, setT] = useQueryState('T', 300, num(50, 2000))
+  const [samples, setSamples] = useQueryState('samples', 2000, int(100, 20000))
+  const [seed, setSeed] = useQueryState('seed', 1, int(0, 1e9))
+  const [vs, setVs] = useQueryState('vs', 'none', oneOf(VS_OPTIONS))
 
   const gas = GASES.find((g) => g.id === gasId) ?? GASES[0]
   const m = moleculeMass(gas.molarMass)
   const speeds = characteristicSpeeds(m, T)
   const vRms = speeds.rms
-  const vMax = vRms * 3
+  const compared = GASES.filter((g) => g.id !== gasId && (vs === 'all' || vs === g.id))
+  // 비교 기체가 더 가벼우면 그 분포까지 보이도록 가로축을 넓힌다
+  const vMax = 3 * Math.max(vRms, ...compared.map((g) => characteristicSpeeds(moleculeMass(g.molarMass), T).rms))
 
   // 기본 개념 탭의 입자 애니메이션과 같은 방식으로 속력을 뽑는다: (맥스웰 상대 속력) × v_rms
   const histogram = useMemo(() => {
@@ -54,17 +60,15 @@ export default function Maxwell() {
       width: 3,
     },
   ]
-  if (compare) {
-    GASES.filter((g) => g.id !== gasId).forEach((g, i) => {
-      series.push({
-        name: g.formula,
-        data: maxwellCurve(moleculeMass(g.molarMass), T, vMax).map((p) => ({ x: p.v, y: p.f * 1000 })),
-        color: c.series[(i + 2) % c.series.length],
-        dashed: true,
-        width: 1.2,
-      })
+  compared.forEach((g, i) => {
+    series.push({
+      name: `이론 f(v) — ${g.formula}`,
+      data: maxwellCurve(moleculeMass(g.molarMass), T, vMax).map((p) => ({ x: p.v, y: p.f * 1000 })),
+      color: compared.length === 1 ? c.work : c.series[(i + 2) % c.series.length],
+      dashed: true,
+      width: compared.length === 1 ? 2.5 : 1.2,
     })
-  }
+  })
 
   return (
     <SectionShell
@@ -89,7 +93,7 @@ export default function Maxwell() {
       }
       guide={[
         <>T를 4배로 올려 보세요. 특징 속력이 모두 2배(√4)가 되고 봉우리가 낮고 넓어집니다. 곡선 아래 넓이는 항상 1입니다.</>,
-        <>&ldquo;모든 기체 비교&rdquo;를 켜고 He와 CO₂를 비교해 보세요. 같은 온도(같은 평균 운동에너지)에서도 가벼운 He가 훨씬 빠릅니다.</>,
+        <>기체를 He로 두고 &lsquo;비교&rsquo;에서 CO₂를 골라 보세요. 같은 온도(같은 평균 운동에너지)에서도 가벼운 He가 훨씬 빠릅니다.</>,
         <>입자 수를 100으로 줄이고 &ldquo;다시 뽑기&rdquo;를 눌러 보세요. 표본이 적으면 히스토그램이 이론 곡선 주위에서 크게 요동합니다.</>,
       ]}
     >
@@ -125,8 +129,20 @@ export default function Maxwell() {
               🎲 다시 뽑기
             </button>
             <label className="flex items-center gap-1.5 text-sm">
-              <input type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} />
-              모든 기체 비교
+              비교
+              <select
+                value={vs}
+                onChange={(e) => setVs(e.target.value)}
+                className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-900"
+              >
+                <option value="none">없음</option>
+                <option value="all">모든 기체</option>
+                {GASES.filter((g) => g.id !== gasId).map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.formula}
+                  </option>
+                ))}
+              </select>
             </label>
           </div>
           <div className="grid grid-cols-1 gap-2">
@@ -136,6 +152,7 @@ export default function Maxwell() {
           </div>
         </ControlPanel>
         <PlotPanel
+          capture="speed-distribution"
           title={`${gas.formula}의 속력 분포 (T = ${fmt(T, 0)} K)`}
           height={380}
           footer={

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { EnergyBars } from '../../../../components/EnergyBars'
 import { FormulaBlock, Tex } from '../../../../components/FormulaBlock'
 import { ParameterSlider } from '../../../../components/ParameterSlider'
@@ -7,11 +7,12 @@ import { ControlPanel, SectionShell, SignConventionNote } from '../../../../comp
 import { SegmentedControl } from '../../../../components/SegmentedControl'
 import { ValueReadout } from '../../../../components/ValueReadout'
 import { useChartTheme } from '../../../../hooks/useChartTheme'
+import { num, oneOf, useQueryState } from '../../../../hooks/useQueryState'
 import { fmt, fmtSigned, jToKJ, litersToM3, m3ToLiters, paToKPa } from '../../../../lib/format'
 import { kelvinToCelsius } from '../../../../physics/constants'
 import { isotherm } from '../../../../physics/idealGas'
 import type { DegreesOfFreedom } from '../../../../physics/internalEnergy'
-import { computeProcess, type ProcessKind } from '../../../../physics/processes'
+import { computeIsobaricThenIsochoric, computeProcess, type ProcessKind } from '../../../../physics/processes'
 import { PVDiagram } from './PVDiagram'
 
 const V_MIN = 2
@@ -20,7 +21,10 @@ const T_MIN = 100
 const T_MAX = 1000
 const N_MAX = 3
 
-const PROCESS_INFO: Record<ProcessKind, { label: string; tex: string; caption: string }> = {
+/** 단일 과정 4가지 + 등온과 같은 끝 상태로 가는 2단계 경로 */
+type PathKind = ProcessKind | 'isobaricIsochoric'
+
+const PROCESS_INFO: Record<PathKind, { label: string; tex: string; caption: string }> = {
   isothermal: {
     label: '등온',
     tex: 'W = nRT\\ln\\frac{V_2}{V_1},\\quad \\Delta U = 0,\\quad Q = W',
@@ -41,22 +45,30 @@ const PROCESS_INFO: Record<ProcessKind, { label: string; tex: string; caption: s
     tex: 'PV^{\\gamma} = \\text{일정},\\quad W = \\frac{P_1V_1 - P_2V_2}{\\gamma - 1},\\quad Q = 0',
     caption: '열 출입 없음: 일을 한 만큼 내부에너지가 줄어든다',
   },
+  isobaricIsochoric: {
+    label: '등압→등적',
+    tex: 'W = P_1(V_2 - V_1),\\quad \\Delta U = 0,\\quad Q = W',
+    caption: '등온과 같은 끝 상태 (V₂, T₁)로 가는 다른 경로: 등압 팽창 후 등적 냉각',
+  },
 }
+const PATH_KINDS = Object.keys(PROCESS_INFO) as PathKind[]
 
 export default function HeatWork() {
   const c = useChartTheme()
-  const [kind, setKind] = useState<ProcessKind>('isothermal')
-  const [f, setF] = useState<DegreesOfFreedom>(3)
-  const [n, setN] = useState(1)
-  const [V1, setV1] = useState(10)
-  const [T1, setT1] = useState(300)
-  const [V2, setV2] = useState(25)
-  const [T2, setT2] = useState(600)
+  const [kind, setKind] = useQueryState<PathKind>('process', 'isothermal', oneOf(PATH_KINDS))
+  const [f, setF] = useQueryState<DegreesOfFreedom>('f', 3, oneOf([3, 5] as const))
+  const [n, setN] = useQueryState('n', 1, num(0.2, N_MAX))
+  const [V1, setV1] = useQueryState('V1', 10, num(V_MIN, V_MAX))
+  const [T1, setT1] = useQueryState('T1', 300, num(T_MIN, T_MAX))
+  const [V2, setV2] = useQueryState('V2', 25, num(V_MIN, V_MAX))
+  const [T2, setT2] = useQueryState('T2', 600, num(T_MIN, T_MAX))
 
-  const result = useMemo(
-    () => computeProcess({ kind, f, n, V1: litersToM3(V1), T1, V2: litersToM3(V2), T2 }),
-    [kind, f, n, V1, T1, V2, T2],
-  )
+  const result = useMemo(() => {
+    const common = { f, n, V1: litersToM3(V1), T1, V2: litersToM3(V2) }
+    return kind === 'isobaricIsochoric'
+      ? computeIsobaricThenIsochoric(common)
+      : computeProcess({ ...common, kind, T2 })
+  }, [kind, f, n, V1, T1, V2, T2])
 
   const path = result.path.map((p) => ({ V: m3ToLiters(p.V), P: paToKPa(p.P) }))
   const pMax = Math.max(...path.map((p) => p.P)) * 1.3
@@ -66,7 +78,7 @@ export default function HeatWork() {
         ? []
         : [
             {
-              label: 'T₁ 등온선',
+              label: kind === 'isobaricIsochoric' ? '같은 끝 상태의 등온 경로 (T₁)' : 'T₁ 등온선',
               points: isotherm(n, T1, litersToM3(V_MIN), litersToM3(V_MAX)).map((p) => ({
                 V: m3ToLiters(p.x),
                 P: paToKPa(p.y),
@@ -99,7 +111,7 @@ export default function HeatWork() {
       formulas={
         <>
           <FormulaBlock tex="\Delta U = Q - W" caption="열역학 제1법칙 (W: 계가 외부에 한 일)" highlight />
-          {(Object.keys(PROCESS_INFO) as ProcessKind[]).map((k) => (
+          {PATH_KINDS.map((k) => (
             <FormulaBlock
               key={k}
               tex={`\\text{${PROCESS_INFO[k].label}: }${PROCESS_INFO[k].tex}`}
@@ -116,19 +128,24 @@ export default function HeatWork() {
         <>
           같은 V₁ → V₂로 등온과 단열을 번갈아 선택해 보세요. 단열 곡선이 더 가파르게 떨어져 면적(W)이 더 작습니다.
         </>,
-        <>어떤 과정을 고르든 오른쪽 막대에서 ΔU = Q − W가 항상 성립하는지 확인해 보세요.</>,
+        <>
+          &lsquo;등온&rsquo;과 &lsquo;등압→등적&rsquo;을 번갈아 눌러 보세요. 시작·끝 상태가 같아 ΔU는 똑같이 0이지만, 면적(W)과 Q는
+          경로마다 다릅니다. 어떤 경로든 ΔU = Q − W는 항상 성립합니다.
+        </>,
       ]}
     >
       <SignConventionNote />
+      <div className="space-y-4" data-capture="process-view">
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <PlotPanel
           title="P-V 선도"
+          capture="pv-diagram"
           actions={
             <SegmentedControl
               ariaLabel="과정"
               value={kind}
               onChange={setKind}
-              options={(Object.keys(PROCESS_INFO) as ProcessKind[]).map((k) => ({
+              options={PATH_KINDS.map((k) => ({
                 value: k,
                 label: PROCESS_INFO[k].label,
               }))}
@@ -137,7 +154,9 @@ export default function HeatWork() {
           footer={
             <>
               색칠된 면적 = 계가 한 일 W. {PROCESS_INFO[kind].caption}.
-              {kind !== 'isothermal' && ' 점선은 시작 온도 T₁의 등온선입니다.'}
+              {kind === 'isobaricIsochoric'
+                ? ' 점선은 같은 시작·끝 상태를 잇는 등온 경로입니다. 두 경로를 번갈아 눌러 면적(W)을 비교해 보세요.'
+                : kind !== 'isothermal' && ' 점선은 시작 온도 T₁의 등온선입니다.'}
             </>
           }
         >
@@ -190,7 +209,7 @@ export default function HeatWork() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_16rem]">
-        <PlotPanel title="에너지 수지: Q, W, ΔU" height={240}>
+        <PlotPanel title="에너지 수지: Q, W, ΔU" height={240} capture="energy-bars">
           <EnergyBars
             unit="kJ"
             bars={[
@@ -209,6 +228,7 @@ export default function HeatWork() {
             </p>
           )}
         </div>
+      </div>
       </div>
     </SectionShell>
   )

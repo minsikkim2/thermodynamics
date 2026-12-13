@@ -1,3 +1,10 @@
+import { mulberry32 } from '../physics/statistical/exchange'
+
+/** 시드가 0보다 크면 재현 가능한 난수, 0이면 Math.random (캡처 재현용) */
+export function seededRandom(seed = 0): () => number {
+  return seed > 0 ? mulberry32(seed) : Math.random
+}
+
 /** 표준 정규분포 난수 (Box–Muller) */
 export function gaussian(rand: () => number = Math.random): number {
   let u = 0

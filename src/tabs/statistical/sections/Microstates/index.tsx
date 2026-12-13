@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { FormulaBlock, Tex } from '../../../../components/FormulaBlock'
 import { InternalLink } from '../../../../components/InternalLink'
 import { ParameterSlider } from '../../../../components/ParameterSlider'
@@ -17,6 +17,7 @@ import {
   twoSolids,
 } from '../../../../physics/statistical/combinatorics'
 import { MicrostateGrid } from '../../shared/MicrostateGrid'
+import { int, useQueryState } from '../../../../hooks/useQueryState'
 
 const GRID_LIMIT = 300
 const MAX_CHART_POINTS = 400
@@ -33,11 +34,11 @@ const SIZE_PRESETS = [
 
 export default function Microstates() {
   const c = useChartTheme()
-  const [N, setN] = useState(3)
-  const [q, setQ] = useState(4)
-  const [NA, setNA] = useState(30)
-  const [NB, setNB] = useState(20)
-  const [qTotal, setQTotal] = useState(60)
+  const [N, setN] = useQueryState('N', 3, int(1, 8))
+  const [q, setQ] = useQueryState('q', 4, int(0, 12))
+  const [NA, setNA] = useQueryState('NA', 30, int(1, 2000))
+  const [NB, setNB] = useQueryState('NB', 20, int(1, 2000))
+  const [qTotal, setQTotal] = useQueryState('qTotal', 60, int(1, 4000))
 
   const states = useMemo(() => enumerateMicrostates(N, q, GRID_LIMIT), [N, q])
   const lnOmega = einsteinLnOmega(N, q)
@@ -109,6 +110,7 @@ export default function Microstates() {
           <ValueReadout label="S / k_B = ln Ω" value={fmt(lnOmega, 3)} />
         </ControlPanel>
         <PlotPanel
+          capture="microstate-grid"
           title={states ? `가능한 모든 미시상태 (${states.length}개)` : '미시상태 목록'}
           footer="칸 하나가 진동자 하나, 점 하나가 에너지 양자 ε 하나입니다."
         >
@@ -152,8 +154,8 @@ export default function Microstates() {
             평형에서의 양자 분배 비율은 q_A/q_B ≈ N_A/N_B = {fmt(NA / NB, 2)}입니다.
           </p>
         </ControlPanel>
-        <div className="space-y-4">
-          <PlotPanel title="거시상태 q_A의 확률 P(q_A) = Ω_A·Ω_B / Ω_전체" height={240}>
+        <div className="space-y-4" data-capture="two-solids">
+          <PlotPanel title="거시상태 q_A의 확률 P(q_A) = Ω_A·Ω_B / Ω_전체" height={240} capture="two-solids-prob">
             <XYChart
               series={charts.prob}
               xLabel="q_A"

@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link } from 'react-router'
 import { Arrow } from '../../../../components/Arrow'
 import { ConceptCard } from '../../../../components/ConceptCard'
@@ -11,6 +10,7 @@ import { useChartTheme } from '../../../../hooks/useChartTheme'
 import { temperatureColor } from '../../../../lib/color'
 import { fmt, fmtSigned } from '../../../../lib/format'
 import { carnotEfficiency, heatTransferEntropy } from '../../../../physics/laws'
+import { num, oneOf, useQueryState } from '../../../../hooks/useQueryState'
 
 const QH = 1000 // 고온 열원에서 받는 열 [J]
 const Q_FLOW = 100 // 열흐름 실험에서 옮기는 열 [J]
@@ -20,9 +20,11 @@ const GAP = 10
 
 export function SecondLaw() {
   const c = useChartTheme()
-  const [Th, setTh] = useState(600)
-  const [Tc, setTc] = useState(300)
-  const [direction, setDirection] = useState<'hotToCold' | 'coldToHot'>('hotToCold')
+  const [Th, setTh] = useQueryState('Th', 600, num(T_MIN + GAP, T_MAX))
+  const [TcRaw, setTc] = useQueryState('Tc', 300, num(T_MIN, T_MAX - GAP))
+  // URL로 T_c ≥ T_h가 들어와도 항상 T_c < T_h
+  const Tc = Math.min(TcRaw, Th - GAP)
+  const [direction, setDirection] = useQueryState<'hotToCold' | 'coldToHot'>('flow', 'hotToCold', oneOf(['hotToCold', 'coldToHot'] as const))
 
   const eta = carnotEfficiency(Th, Tc)
   const W = eta * QH

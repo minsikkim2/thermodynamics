@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { ConceptCard } from '../../../../components/ConceptCard'
 import { FormulaBlock } from '../../../../components/FormulaBlock'
 import { ObservationGuide } from '../../../../components/ObservationGuide'
@@ -9,6 +9,7 @@ import { XYChart } from '../../../../components/XYChart'
 import { useChartTheme } from '../../../../hooks/useChartTheme'
 import { fmt } from '../../../../lib/format'
 import { debyeCurve, debyeEntropy } from '../../../../physics/laws'
+import { num, useQueryState } from '../../../../hooks/useQueryState'
 
 const T_MAX = 300
 const PRESETS = [
@@ -19,8 +20,8 @@ const PRESETS = [
 
 export function ThirdLaw() {
   const c = useChartTheme()
-  const [theta, setTheta] = useState(343)
-  const [T, setT] = useState(50)
+  const [theta, setTheta] = useQueryState('theta', 343, num(80, 600))
+  const [T, setT] = useQueryState('T3', 50, num(1, T_MAX))
 
   const curve = useMemo(() => debyeCurve(theta, T_MAX), [theta])
   const series = useMemo(

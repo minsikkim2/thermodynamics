@@ -8,11 +8,13 @@ interface Props {
   height?: number
   footer?: ReactNode
   children: ReactNode
+  /** 캡처 스크립트가 고를 수 있도록 붙이는 data-capture 이름 */
+  capture?: string
 }
 
-export function PlotPanel({ title, actions, height, footer, children }: Props) {
+export function PlotPanel({ title, actions, height, footer, children, capture }: Props) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div data-capture={capture} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-200">{title}</h4>
         {actions}

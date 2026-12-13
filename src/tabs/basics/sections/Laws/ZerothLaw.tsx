@@ -12,6 +12,7 @@ import { temperatureColor } from '../../../../lib/color'
 import { fmt } from '../../../../lib/format'
 import { linspace } from '../../../../physics/constants'
 import { contactTemperatures, equilibriumTemperature, relaxationTime } from '../../../../physics/laws'
+import { num, useQueryState } from '../../../../hooks/useQueryState'
 
 const T_LO = 200
 const T_HI = 600
@@ -21,10 +22,10 @@ const PLAY_SECONDS = 8
 
 export function ZerothLaw() {
   const c = useChartTheme()
-  const [TA, setTA] = useState(500)
-  const [TB, setTB] = useState(300)
-  const [CA, setCA] = useState(30)
-  const [CB, setCB] = useState(60)
+  const [TA, setTA] = useQueryState('TA', 500, num(T_LO, T_HI))
+  const [TB, setTB] = useQueryState('TB', 300, num(T_LO, T_HI))
+  const [CA, setCA] = useQueryState('CA', 30, num(10, 100))
+  const [CB, setCB] = useQueryState('CB', 60, num(10, 100))
   const [t, setT] = useState(0)
   const [playing, setPlaying] = useState(false)
 

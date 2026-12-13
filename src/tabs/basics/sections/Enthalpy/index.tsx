@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Bar, BarChart, CartesianGrid, LabelList, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { FormulaBlock, Tex } from '../../../../components/FormulaBlock'
 import { ParameterSlider } from '../../../../components/ParameterSlider'
@@ -16,14 +16,15 @@ import {
 } from '../../../../physics/enthalpy'
 import { molarCp, molarCv, type DegreesOfFreedom } from '../../../../physics/internalEnergy'
 import { ReactionDiagram } from './ReactionDiagram'
+import { num, oneOf, useQueryState } from '../../../../hooks/useQueryState'
 
 export default function Enthalpy() {
   const c = useChartTheme()
-  const [f, setF] = useState<DegreesOfFreedom>(3)
-  const [n, setN] = useState(1)
-  const [dT, setDT] = useState(100)
-  const [Qsame, setQsame] = useState(2000)
-  const [reactionId, setReactionId] = useState(REACTION_EXAMPLES[0].id)
+  const [f, setF] = useQueryState<DegreesOfFreedom>('f', 3, oneOf([3, 5] as const))
+  const [n, setN] = useQueryState('n', 1, num(0.2, 5))
+  const [dT, setDT] = useQueryState('dT', 100, num(10, 500))
+  const [Qsame, setQsame] = useQueryState('Q', 2000, num(100, 10000))
+  const [reactionId, setReactionId] = useQueryState('reaction', REACTION_EXAMPLES[0].id, oneOf(REACTION_EXAMPLES.map((r) => r.id)))
   const reaction = REACTION_EXAMPLES.find((r) => r.id === reactionId) ?? REACTION_EXAMPLES[0]
 
   const v = isochoricHeating(f, n, dT)

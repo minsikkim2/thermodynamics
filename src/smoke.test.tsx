@@ -73,4 +73,21 @@ describe('스모크: 라우팅과 섹션 렌더', () => {
     expect(screen.queryByText('화학 열역학')).toBeNull()
     expect(screen.queryByText('이 탭은 준비 중입니다.')).toBeNull()
   })
+
+  describe('URL 쿼리로 상태 재현', () => {
+    it('카르노: T_c > T_h로 들어와도 T_h보다 낮게 맞춘다', async () => {
+      await renderAt('/cycles/carnot?Th=700&Tc=900')
+      // T_c = 690 K → η = 1 − 690/700 = 1.429 %
+      expect((await screen.findAllByText('1.429')).length).toBeGreaterThan(0)
+    })
+    it('열과 일: 등압→등적 경로', async () => {
+      await renderAt('/basics/heat-work?process=isobaricIsochoric')
+      expect(await screen.findByText(/같은 시작·끝 상태를 잇는 등온 경로/)).toBeTruthy()
+    })
+    it('에너지 교환: 시드와 진행 횟수만큼 미리 진행', async () => {
+      await renderAt('/statistical/exchange?N=200&seed=7&t=300')
+      const label = await screen.findByText('입자당 교환 횟수')
+      expect(label.parentElement?.textContent).toContain('300')
+    })
+  })
 })

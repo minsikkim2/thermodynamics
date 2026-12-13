@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { R } from './constants'
-import { computeProcess, type ProcessInput, type ProcessKind } from './processes'
+import { computeIsobaricThenIsochoric, computeProcess, type ProcessInput, type ProcessKind } from './processes'
 
 const base: Omit<ProcessInput, 'kind'> = { f: 3, n: 1, V1: 0.01, T1: 300, V2: 0.03, T2: 500 }
 
@@ -65,5 +65,28 @@ describe('과정별 Q, W, ΔU', () => {
 
   it('압축하면 W < 0', () => {
     expect(computeProcess({ ...base, kind: 'isothermal', V2: 0.005 }).W).toBeLessThan(0)
+  })
+})
+
+describe('경로 비교: 등온 vs 등압→등적 (같은 시작·끝 상태)', () => {
+  const inp = { f: 3 as const, n: 1, V1: 0.01, T1: 300, V2: 0.025 }
+  const iso = computeProcess({ ...inp, kind: 'isothermal', T2: 300 })
+  const two = computeIsobaricThenIsochoric(inp)
+
+  it('끝 상태가 같다', () => {
+    expect(two.end.T).toBeCloseTo(iso.end.T, 9)
+    expect(two.end.V).toBeCloseTo(iso.end.V, 12)
+    expect(two.end.P).toBeCloseTo(iso.end.P, 6)
+  })
+  it('ΔU는 같고(상태 함수) W, Q는 다르다(경로 함수)', () => {
+    expect(two.dU).toBeCloseTo(iso.dU, 6)
+    expect(Math.abs(two.W - iso.W)).toBeGreaterThan(100)
+    expect(two.W).toBeCloseTo(two.Q, 6)
+  })
+  it('등압→등적의 일은 P₁(V₂ − V₁)', () => {
+    expect(two.W).toBeCloseTo(two.start.P * (inp.V2 - inp.V1), 6)
+  })
+  it('두 경로 모두 ΔU = Q − W', () => {
+    for (const r of [iso, two]) expect(r.dU).toBeCloseTo(r.Q - r.W, 6)
   })
 })

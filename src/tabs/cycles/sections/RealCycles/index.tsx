@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { FormulaBlock, Tex } from '../../../../components/FormulaBlock'
 import { ParameterSlider } from '../../../../components/ParameterSlider'
@@ -13,6 +13,7 @@ import { REAL_CYCLES } from '../../../../physics/cycles/realCycles'
 import { CycleLegTable } from '../../shared/CycleLegTable'
 import { CycleViewer } from '../../shared/CycleViewer'
 import { legColor } from '../../shared/legStyle'
+import { num, oneOf, useQueryState } from '../../../../hooks/useQueryState'
 
 /** 흡기 압력: 대기압 [Pa] */
 const P_ATM = 101_325
@@ -21,11 +22,11 @@ const V_MAX_L = 0.5
 
 export default function RealCycles() {
   const c = useChartTheme()
-  const [cycleId, setCycleId] = useState(REAL_CYCLES[0].id)
-  const [f, setF] = useState<DegreesOfFreedom>(5)
-  const [r, setR] = useState(8)
-  const [Tmin, setTmin] = useState(300)
-  const [Tmax, setTmax] = useState(1800)
+  const [cycleId, setCycleId] = useQueryState('cycle', REAL_CYCLES[0].id, oneOf(REAL_CYCLES.map((d) => d.id)))
+  const [f, setF] = useQueryState<DegreesOfFreedom>('f', 5, oneOf([3, 5] as const))
+  const [r, setR] = useQueryState('r', 8, num(2, 25))
+  const [Tmin, setTmin] = useQueryState('Tmin', 300, num(250, 400))
+  const [Tmax, setTmax] = useQueryState('Tmax', 1800, num(1000, 3000))
 
   const results = useMemo(() => {
     const input = { f, P1: P_ATM, Tmin, Tmax, Vmax: litersToM3(V_MAX_L), r }

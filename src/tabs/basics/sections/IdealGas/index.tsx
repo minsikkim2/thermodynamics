@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { FormulaBlock, Tex } from '../../../../components/FormulaBlock'
 import { ParameterSlider } from '../../../../components/ParameterSlider'
 import { PlotPanel } from '../../../../components/PlotPanel'
@@ -11,6 +11,7 @@ import { fmt, litersToM3, m3ToLiters, paToKPa } from '../../../../lib/format'
 import { kelvinToCelsius } from '../../../../physics/constants'
 import { isobar, isochore, isotherm, pressure } from '../../../../physics/idealGas'
 import { ParticleCanvas } from './ParticleCanvas'
+import { bool, int, num, oneOf, useQueryState } from '../../../../hooks/useQueryState'
 
 type FixedVar = 'T' | 'P' | 'V'
 
@@ -21,11 +22,13 @@ const OVERLAY_TEMPS = [200, 400, 600, 800, 1000]
 
 export default function IdealGas() {
   const c = useChartTheme()
-  const [T, setT] = useState(300)
-  const [V, setV] = useState(20) // L
-  const [n, setN] = useState(1)
-  const [fixed, setFixed] = useState<FixedVar>('T')
-  const [overlay, setOverlay] = useState(false)
+  const [T, setT] = useQueryState('T', 300, num(50, T_MAX))
+  const [V, setV] = useQueryState('V', 20, num(V_MIN, V_MAX)) // L
+  const [n, setN] = useQueryState('n', 1, num(0.2, 5))
+  const [fixed, setFixed] = useQueryState<FixedVar>('fixed', 'T', oneOf(['T', 'P', 'V'] as const))
+  // 입자 애니메이션 난수 시드 (주소의 ?seed=…, 0 = 무작위)
+  const [seed] = useQueryState('seed', 0, int(0, 999999))
+  const [overlay, setOverlay] = useQueryState('overlay', false, bool)
 
   const P = paToKPa(pressure(n, T, litersToM3(V))) // kPa
 
@@ -134,7 +137,7 @@ export default function IdealGas() {
     >
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <PlotPanel title="피스톤 용기 속 기체 분자">
-          <ParticleCanvas T={T} volumeFraction={V / V_MAX} particleCount={Math.round(n * 30)} />
+          <ParticleCanvas T={T} volumeFraction={V / V_MAX} particleCount={Math.round(n * 30)} seed={seed} />
         </PlotPanel>
         <ControlPanel>
           <ParameterSlider

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { FormulaBlock, Tex } from '../../../../components/FormulaBlock'
 import { ParameterSlider } from '../../../../components/ParameterSlider'
@@ -17,6 +17,7 @@ import {
   molarCv,
   type DegreesOfFreedom,
 } from '../../../../physics/internalEnergy'
+import { num, oneOf, useQueryState } from '../../../../hooks/useQueryState'
 
 const T_MAX = 1000
 const N_MAX = 5
@@ -25,10 +26,10 @@ const U_MAX_KJ = jToKJ(internalEnergy(5, N_MAX, T_MAX))
 
 export default function InternalEnergy() {
   const c = useChartTheme()
-  const [f, setF] = useState<DegreesOfFreedom>(3)
-  const [T, setT] = useState(300)
-  const [n, setN] = useState(1)
-  const [V, setV] = useState(20) // L
+  const [f, setF] = useQueryState<DegreesOfFreedom>('f', 3, oneOf([3, 5] as const))
+  const [T, setT] = useQueryState('T', 300, num(50, T_MAX))
+  const [n, setN] = useQueryState('n', 1, num(0.2, N_MAX))
+  const [V, setV] = useQueryState('V', 20, num(2, 50)) // L
 
   const U = jToKJ(internalEnergy(f, n, T))
   const P = paToKPa(pressure(n, T, litersToM3(V)))

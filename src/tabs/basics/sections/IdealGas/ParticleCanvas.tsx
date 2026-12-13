@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { seededRandom } from '../../../../sim/random'
 import { useAnimationFrame } from '../../../../hooks/useAnimationFrame'
 import { useChartTheme } from '../../../../hooks/useChartTheme'
 import { useElementWidth } from '../../../../hooks/useElementWidth'
@@ -10,6 +11,8 @@ interface Props {
   /** 용기 부피 비율 (0~1], 피스톤 위치 */
   volumeFraction: number
   particleCount: number
+  /** 입자 초기 배치의 난수 시드 (0 = 무작위) */
+  seed?: number
 }
 
 const HEIGHT = 240
@@ -19,12 +22,12 @@ const ROD_SPACE = 48
 const BASE_SPEED = 110
 
 /** 피스톤 용기 속 기체 입자 애니메이션 */
-export function ParticleCanvas({ T, volumeFraction, particleCount }: Props) {
+export function ParticleCanvas({ T, volumeFraction, particleCount, seed = 0 }: Props) {
   const [wrapRef, width] = useElementWidth<HTMLDivElement>()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const boxRef = useRef<ParticleBox | null>(null)
   // 시뮬레이션 객체는 렌더와 무관하게 effect/애니메이션 안에서만 만들고 다룬다
-  const getBox = () => (boxRef.current ??= new ParticleBox(600, HEIGHT))
+  const getBox = () => (boxRef.current ??= new ParticleBox(600, HEIGHT, seededRandom(seed)))
   const colors = useChartTheme()
   const [hitRate, setHitRate] = useState(0)
   const hitAcc = useRef({ hits: 0, time: 0, ema: 0 })
@@ -34,6 +37,8 @@ export function ParticleCanvas({ T, volumeFraction, particleCount }: Props) {
 
   useEffect(() => {
     getBox().setCount(particleCount)
+    // 시드는 처음 상자를 만들 때만 쓰므로 의존성에서 뺀다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [particleCount])
 
   // 캔버스 해상도를 화면 배율에 맞춘다

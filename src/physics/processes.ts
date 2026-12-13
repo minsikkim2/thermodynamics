@@ -120,3 +120,24 @@ export function computeProcess(input: ProcessInput): ProcessResult {
     }
   }
 }
+
+/**
+ * 등온 과정과 같은 시작·끝 상태((V₁, T₁) → (V₂, T₁))를 잇는 다른 경로:
+ * 등압(P₁ 일정)으로 V₂까지 간 뒤, 등적으로 T₁까지 식힌다.
+ * 두 단계의 Q, W, ΔU를 더한 결과를 돌려준다. ΔU는 등온 경로와 같고(0), W와 Q는 다르다.
+ */
+export function computeIsobaricThenIsochoric(input: Omit<ProcessInput, 'kind' | 'T2'>): ProcessResult {
+  const { f, n, V1, T1, V2 } = input
+  const step1 = computeProcess({ kind: 'isobaric', f, n, V1, T1, V2, T2: T1 })
+  const step2 = computeProcess({ kind: 'isochoric', f, n, V1: V2, T1: step1.end.T, V2, T2: T1 })
+  // 경로 중간의 방향 화살표가 등압 구간에 오도록 등압 구간을 촘촘하게 나눈다
+  const isobaricPath = linspace(V1, V2, 40).map((V) => ({ V, P: step1.start.P }))
+  return {
+    start: step1.start,
+    end: step2.end,
+    W: step1.W + step2.W,
+    Q: step1.Q + step2.Q,
+    dU: step1.dU + step2.dU,
+    path: [...isobaricPath, ...step2.path],
+  }
+}

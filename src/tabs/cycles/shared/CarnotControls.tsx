@@ -4,9 +4,9 @@ import { ControlPanel } from '../../../components/SectionShell'
 import { SegmentedControl } from '../../../components/SegmentedControl'
 import { fmt } from '../../../lib/format'
 import { kelvinToCelsius } from '../../../physics/constants'
-import { T_MAX, T_MIN, type CarnotParams } from './carnotParams'
+import { T_GAP, T_MAX, T_MIN, type CarnotParams } from './carnotParams'
 
-const GAP = 10
+
 
 interface Props {
   value: CarnotParams
@@ -30,11 +30,11 @@ export function CarnotControls({ value, onChange }: Props) {
       <ParameterSlider
         label={<>고온 열원 <Tex tex="T_h" /></>}
         unit="K"
-        min={T_MIN + GAP}
+        min={T_MIN + T_GAP}
         max={T_MAX}
         step={10}
         value={value.Th}
-        onChange={(Th) => onChange({ ...value, Th, Tc: Math.min(value.Tc, Th - GAP) })}
+        onChange={(Th) => onChange({ ...value, Th, Tc: Math.min(value.Tc, Th - T_GAP) })}
         digits={0}
         secondary={`${fmt(kelvinToCelsius(value.Th), 0)} °C`}
       />
@@ -42,7 +42,7 @@ export function CarnotControls({ value, onChange }: Props) {
         label={<>저온 열원 <Tex tex="T_c" /></>}
         unit="K"
         min={T_MIN}
-        max={value.Th - GAP}
+        max={value.Th - T_GAP}
         step={10}
         value={value.Tc}
         onChange={(Tc) => set('Tc', Tc)}

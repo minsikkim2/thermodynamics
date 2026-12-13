@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { FormulaBlock, Tex } from '../../../../components/FormulaBlock'
 import { ParameterSlider } from '../../../../components/ParameterSlider'
 import { PlotPanel } from '../../../../components/PlotPanel'
@@ -14,6 +14,7 @@ import {
   spontaneity,
   type GibbsQuadrant,
 } from '../../../../physics/gibbs'
+import { num, useQueryState } from '../../../../hooks/useQueryState'
 
 const T_MIN = 10
 const T_MAX = 1500
@@ -34,9 +35,9 @@ const QUADRANTS: { q: GibbsQuadrant; text: string }[] = [
 
 export default function Gibbs() {
   const c = useChartTheme()
-  const [dH, setDH] = useState(40.7) // kJ/mol
-  const [dS, setDS] = useState(109) // J/(mol·K)
-  const [T, setT] = useState(298)
+  const [dH, setDH] = useQueryState('dH', 40.7, num(-900, 900)) // kJ/mol
+  const [dS, setDS] = useQueryState('dS', 109, num(-400, 400)) // J/(mol·K)
+  const [T, setT] = useQueryState('T', 298, num(T_MIN, T_MAX))
 
   const dHJ = dH * 1000
   const dG = deltaG(dHJ, dS, T) / 1000 // kJ/mol

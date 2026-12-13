@@ -10,9 +10,17 @@ export class DiffusionBox {
   width: number
   height: number
 
-  constructor(width: number, height: number) {
+  private rand: () => number
+
+  constructor(width: number, height: number, rand: () => number = Math.random) {
     this.width = width
     this.height = height
+    this.rand = rand
+  }
+
+  /** 같은 시드로 다시 시작할 때 난수열을 처음부터 */
+  setRandom(rand: () => number) {
+    this.rand = rand
   }
 
   reset(count: number) {
@@ -20,13 +28,13 @@ export class DiffusionBox {
     const half = this.width / 2
     this.partition = true
     this.particles = Array.from({ length: count }, () => {
-      const angle = Math.random() * 2 * Math.PI
+      const angle = this.rand() * 2 * Math.PI
       return {
-        x: r + Math.random() * (half - 2 * r),
-        y: r + Math.random() * (this.height - 2 * r),
+        x: r + this.rand() * (half - 2 * r),
+        y: r + this.rand() * (this.height - 2 * r),
         dx: Math.cos(angle),
         dy: Math.sin(angle),
-        speed: 0.6 + Math.random() * 0.8,
+        speed: 0.6 + this.rand() * 0.8,
       }
     })
   }

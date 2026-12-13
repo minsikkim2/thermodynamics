@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { FormulaBlock, Tex } from '../../../../components/FormulaBlock'
 import { ParameterSlider } from '../../../../components/ParameterSlider'
 import { PlotPanel } from '../../../../components/PlotPanel'
@@ -12,18 +12,22 @@ import { boltzmannProbabilities, lnBoltzmannProbabilities, lnPartition } from '.
 import { PRESET_INFO, presetLevels, withDegeneracy, type LevelPreset } from '../../../../physics/statistical/levels'
 import { EnergyLadder } from '../../shared/EnergyLadder'
 import { UNIT_LABEL, UNIT_OPTIONS, convertEnergy, tauFrom, type EnergyUnit } from '../../shared/energyUnits'
+import { int, intList, num, oneOf, useQueryState } from '../../../../hooks/useQueryState'
 
 type DegeneracyMode = 'preset' | 'one' | 'custom'
 
+const PRESETS = Object.keys(PRESET_INFO) as LevelPreset[]
+const DEFAULT_G: number[] = Array(15).fill(1)
+
 export default function Boltzmann() {
   const c = useChartTheme()
-  const [preset, setPreset] = useState<LevelPreset>('harmonic')
-  const [T, setT] = useState(300)
-  const [eps, setEps] = useState(25) // meV
-  const [count, setCount] = useState(6)
-  const [gMode, setGMode] = useState<DegeneracyMode>('preset')
-  const [customG, setCustomG] = useState<number[]>(() => Array(15).fill(1))
-  const [unit, setUnit] = useState<EnergyUnit>('eps')
+  const [preset, setPreset] = useQueryState<LevelPreset>('preset', 'harmonic', oneOf(PRESETS))
+  const [T, setT] = useQueryState('T', 300, num(1, 3000))
+  const [eps, setEps] = useQueryState('eps', 25, num(1, 100)) // meV
+  const [count, setCount] = useQueryState('levels', 6, int(2, 15))
+  const [gMode, setGMode] = useQueryState<DegeneracyMode>('g', 'preset', oneOf(['preset', 'one', 'custom'] as const))
+  const [customG, setCustomG] = useQueryState<number[]>('gList', DEFAULT_G, intList(1, 20, 15))
+  const [unit, setUnit] = useQueryState<EnergyUnit>('unit', 'eps', oneOf(['eps', 'meV', 'kT'] as const))
 
   const tau = tauFrom(T, eps)
   const levels = useMemo(() => {
@@ -152,8 +156,9 @@ export default function Boltzmann() {
           </div>
         </ControlPanel>
 
-        <div className="space-y-4">
+        <div className="space-y-4" data-capture="ladder-view">
           <PlotPanel
+            capture="ladder"
             title="에너지 준위 사다리"
             actions={<SegmentedControl ariaLabel="에너지 단위" value={unit} onChange={setUnit} options={UNIT_OPTIONS} />}
             footer="점 60개를 확률에 비례해 각 준위에 배치했습니다."
@@ -170,6 +175,7 @@ export default function Boltzmann() {
       </div>
 
       <PlotPanel
+        capture="ln-p-line"
         title="ln(p_i / g_i) – E_i : 기울기 −1/k_BT인 직선"
         height={280}
         footer={`기울기 = ${fmt(slope, 4)} / ${UNIT_LABEL[unit]} (= −1/k_BT). k_BT 단위로 보면 기울기는 항상 −1입니다.`}

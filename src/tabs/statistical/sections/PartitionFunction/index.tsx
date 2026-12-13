@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { FormulaBlock, Tex } from '../../../../components/FormulaBlock'
 import { InternalLink } from '../../../../components/InternalLink'
@@ -15,6 +15,7 @@ import { partitionTerms } from '../../../../physics/statistical/boltzmann'
 import { PRESET_INFO, presetLevels, type LevelPreset } from '../../../../physics/statistical/levels'
 import { thermoCurve, thermoQuantities } from '../../../../physics/statistical/thermo'
 import { tauFrom } from '../../shared/energyUnits'
+import { num, oneOf, useQueryState } from '../../../../hooks/useQueryState'
 
 const T_MIN = 2
 const T_MAX = 2000
@@ -33,9 +34,9 @@ function levelsFor(preset: LevelPreset, tauMax: number) {
 
 export default function PartitionFunction() {
   const c = useChartTheme()
-  const [preset, setPreset] = useState<LevelPreset>('twoLevel')
-  const [eps, setEps] = useState(20) // meV
-  const [T, setT] = useState(100)
+  const [preset, setPreset] = useQueryState<LevelPreset>('preset', 'twoLevel', oneOf(Object.keys(PRESET_INFO) as LevelPreset[]))
+  const [eps, setEps] = useQueryState('eps', 20, num(5, 100)) // meV
+  const [T, setT] = useQueryState('T', 100, num(T_MIN, T_MAX))
 
   const tauMax = tauFrom(T_MAX, eps)
   const levels = useMemo(() => levelsFor(preset, tauMax), [preset, tauMax])
@@ -140,6 +141,7 @@ export default function PartitionFunction() {
           </div>
         </ControlPanel>
         <PlotPanel
+          capture="Z-terms"
           title={`Z의 각 항 g_i e^(−E_i/k_BT) — 합계 Z = ${fmt(Z, 3)}`}
           height={300}
           footer={levels.length > BAR_LEVELS ? `처음 ${BAR_LEVELS}개 준위만 표시합니다.` : undefined}
@@ -161,10 +163,11 @@ export default function PartitionFunction() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <PlotPanel title="내부에너지 U / ε" height={240} footer={preset !== 'twoLevel' ? '점선: 고전 극한 U = k_BT' : 'U는 최대 ε/2에 수렴 (두 준위가 반반)'}>
+        <PlotPanel capture="U-chart" title="내부에너지 U / ε" height={240} footer={preset !== 'twoLevel' ? '점선: 고전 극한 U = k_BT' : 'U는 최대 ε/2에 수렴 (두 준위가 반반)'}>
           <XYChart series={uSeries} xLabel="T [K]" yLabel="U / ε" xDomain={[0, T_MAX]} yDomain={[0, 'auto']} vLines={vLine} markers={[{ x: T, y: now.U, color: c.energy }]} yDigits={2} />
         </PlotPanel>
         <PlotPanel
+          capture="Cv-chart"
           title="열용량 C_v / k_B"
           height={240}
           footer={preset === 'twoLevel' ? `쇼트키 봉우리: k_BT ≈ ${SCHOTTKY_TAU.toFixed(3)}ε → T ≈ ${fmt(schottkyT, 0)} K` : '점선: 고전 극한 C_v = k_B'}
@@ -180,7 +183,7 @@ export default function PartitionFunction() {
             yDigits={2}
           />
         </PlotPanel>
-        <PlotPanel title="엔트로피 S / k_B" height={240} footer={preset === 'twoLevel' ? 'S는 최대 ln 2 ≈ 0.693 (두 상태가 같은 확률)' : 'T → 0에서 S → 0 (제3법칙)'}>
+        <PlotPanel capture="S-chart" title="엔트로피 S / k_B" height={240} footer={preset === 'twoLevel' ? 'S는 최대 ln 2 ≈ 0.693 (두 상태가 같은 확률)' : 'T → 0에서 S → 0 (제3법칙)'}>
           <XYChart
             series={preset === 'twoLevel' ? [curves.S, flat(Math.LN2)] : [curves.S]}
             xLabel="T [K]"
@@ -192,7 +195,7 @@ export default function PartitionFunction() {
             yDigits={2}
           />
         </PlotPanel>
-        <PlotPanel title="헬름홀츠 자유에너지 F / ε" height={240} footer="F = U − TS: 온도가 오르면 엔트로피 항이 커져 F가 감소">
+        <PlotPanel capture="F-chart" title="헬름홀츠 자유에너지 F / ε" height={240} footer="F = U − TS: 온도가 오르면 엔트로피 항이 커져 F가 감소">
           <XYChart series={[curves.F]} xLabel="T [K]" yLabel="F / ε" xDomain={[0, T_MAX]} yDomain={['auto', 'auto']} vLines={vLine} markers={[{ x: T, y: now.F, color: c.work }]} yDigits={2} />
         </PlotPanel>
       </div>

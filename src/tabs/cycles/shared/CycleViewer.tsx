@@ -89,7 +89,7 @@ export function CycleViewer({ legs, Th, areaLabel, areaColor }: Props) {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_13rem]">
-        <PlotPanel title="P-V 선도">
+        <PlotPanel title="P-V 선도" capture="pv">
           <CycleDiagram
             legs={pvLegs}
             xLabel="V [L]"
@@ -103,7 +103,7 @@ export function CycleViewer({ legs, Th, areaLabel, areaColor }: Props) {
             activeLegId={activeLeg.id}
           />
         </PlotPanel>
-        <PlotPanel title="T-S 선도 (S는 상태 1 기준)">
+        <PlotPanel title="T-S 선도 (S는 상태 1 기준)" capture="ts">
           <CycleDiagram
             legs={tsLegs}
             xLabel="S − S₁ [J/K]"
@@ -118,7 +118,7 @@ export function CycleViewer({ legs, Th, areaLabel, areaColor }: Props) {
             xDigits={1}
           />
         </PlotPanel>
-        <PlotPanel title="피스톤-실린더">
+        <PlotPanel title="피스톤-실린더" capture="piston">
           <PistonCylinder
             V={state.V}
             Vmax={geometry.Vmax}

@@ -11,6 +11,8 @@ import { fmt } from '../../../../lib/format'
 import { boltzmannEntropy, lnBinomial, leftCountProbabilities } from '../../../../physics/entropy'
 import { DiffusionBox } from '../../../../sim/diffusion'
 import { PARTICLE_RADIUS } from '../../../../sim/particleBox'
+import { int, useQueryState } from '../../../../hooks/useQueryState'
+import { seededRandom } from '../../../../sim/random'
 
 const HEIGHT = 200
 const SPEED = 90 // [px/s]
@@ -24,16 +26,19 @@ export function DiffusionSim() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const boxRef = useRef<DiffusionBox | null>(null)
   // 시뮬레이션 객체는 렌더와 무관하게 effect/이벤트/애니메이션 안에서만 만들고 다룬다
-  const getBox = () => (boxRef.current ??= new DiffusionBox(600, HEIGHT))
-  const [N, setN] = useState(20)
+  const getBox = () => (boxRef.current ??= new DiffusionBox(600, HEIGHT, seededRandom(seed)))
+  const [N, setN] = useQueryState('particles', 20, int(2, 60))
+  // 입자 배치 난수 시드 (주소의 ?seed=…, 0 = 무작위)
+  const [seed] = useQueryState('seed', 0, int(0, 999999))
   const [partition, setPartition] = useState(true)
-  const [nLeft, setNLeft] = useState(20)
+  const [nLeft, setNLeft] = useState(N)
   const [history, setHistory] = useState<{ x: number; y: number }[]>([])
   const clock = useRef({ t: 0, sinceSample: 0 })
 
   const restart = (count: number) => {
     const box = getBox()
     box.width = width
+    box.setRandom(seededRandom(seed))
     box.reset(count)
     clock.current = { t: 0, sinceSample: 0 }
     setPartition(true)

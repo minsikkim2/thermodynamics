@@ -24,9 +24,12 @@ export class ParticleBox {
   width: number
   height: number
 
-  constructor(width: number, height: number) {
+  private rand: () => number
+
+  constructor(width: number, height: number, rand: () => number = Math.random) {
     this.width = width
     this.height = height
+    this.rand = rand
   }
 
   setCount(count: number) {
@@ -35,14 +38,14 @@ export class ParticleBox {
   }
 
   private spawn(): Particle {
-    const angle = Math.random() * 2 * Math.PI
+    const angle = this.rand() * 2 * Math.PI
     const r = PARTICLE_RADIUS
     return {
-      x: r + Math.random() * Math.max(this.width - 2 * r, 1),
-      y: r + Math.random() * Math.max(this.height - 2 * r, 1),
+      x: r + this.rand() * Math.max(this.width - 2 * r, 1),
+      y: r + this.rand() * Math.max(this.height - 2 * r, 1),
       dx: Math.cos(angle),
       dy: Math.sin(angle),
-      speed: maxwellSpeedFactor(),
+      speed: maxwellSpeedFactor(this.rand),
     }
   }
 

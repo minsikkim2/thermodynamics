@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { ConceptCard } from './ConceptCard'
 import { ObservationGuide } from './ObservationGuide'
+import { ShareLinkButton } from './ShareLinkButton'
 
 interface Props {
   title: string
@@ -17,9 +18,12 @@ interface Props {
 /** 모든 섹션이 공유하는 ①설명 ②수식 ③시각화 ④관찰 가이드 구조 */
 export function SectionShell({ title, concept, formulas, children, guide }: Props) {
   return (
-    <article className="space-y-6">
-      <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <article className="space-y-6" data-capture="section">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+        <ShareLinkButton />
+      </div>
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" data-capture="intro">
         <ConceptCard>{concept}</ConceptCard>
         {formulas && <div className="space-y-2">{formulas}</div>}
       </div>
@@ -32,7 +36,7 @@ export function SectionShell({ title, concept, formulas, children, guide }: Prop
 /** 슬라이더 묶음 패널 */
 export function ControlPanel({ title = '조절', children }: { title?: string; children: ReactNode }) {
   return (
-    <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div data-capture="controls" className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-200">{title}</h4>
       {children}
     </div>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { FormulaBlock, Tex } from '../../../../components/FormulaBlock'
 import { PlotPanel } from '../../../../components/PlotPanel'
 import { SectionShell, SignConventionNote } from '../../../../components/SectionShell'
@@ -7,14 +7,14 @@ import { useChartTheme } from '../../../../hooks/useChartTheme'
 import { fmt, litersToM3 } from '../../../../lib/format'
 import { carnotCycle } from '../../../../physics/cycles/carnot'
 import { CarnotControls } from '../../shared/CarnotControls'
-import { DEFAULT_CARNOT, type CarnotParams } from '../../shared/carnotParams'
+import { useCarnotParams } from '../../shared/carnotParams'
 import { CycleLegTable } from '../../shared/CycleLegTable'
 import { CycleViewer } from '../../shared/CycleViewer'
 import { legColor } from '../../shared/legStyle'
 
 export default function Carnot() {
   const c = useChartTheme()
-  const [params, setParams] = useState<CarnotParams>(DEFAULT_CARNOT)
+  const [params, setParams] = useCarnotParams()
   const r = useMemo(() => carnotCycle({ ...params, V1: litersToM3(params.V1) }), [params])
   const colors = r.legs.map((l) => legColor(l, c, params.Th))
   const etaCarnot = 1 - params.Tc / params.Th
@@ -62,7 +62,7 @@ export default function Carnot() {
       <SignConventionNote />
       <div className="grid gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <CarnotControls value={params} onChange={setParams} />
-        <div className="space-y-4">
+        <div className="space-y-4" data-capture="results">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             <ValueReadout label="고온에서 받은 열 Q_h" value={fmt(r.Qh, 1)} unit="J" tone="heat" />
             <ValueReadout label="저온으로 버린 열 Q_c" value={fmt(r.Qc, 1)} unit="J" tone="work" />
@@ -83,11 +83,12 @@ export default function Carnot() {
         </div>
       </div>
 
-      <CycleViewer legs={r.legs} Th={params.Th} areaLabel="W_net" areaColor={c.energy} />
-
-      <PlotPanel title="단계별 에너지와 엔트로피">
-        <CycleLegTable legs={r.legs} colors={colors} />
-      </PlotPanel>
+      <div className="space-y-4" data-capture="cycle-view">
+        <CycleViewer legs={r.legs} Th={params.Th} areaLabel="W_net" areaColor={c.energy} />
+        <PlotPanel title="단계별 에너지와 엔트로피" capture="leg-table">
+          <CycleLegTable legs={r.legs} colors={colors} />
+        </PlotPanel>
+      </div>
     </SectionShell>
   )
 }

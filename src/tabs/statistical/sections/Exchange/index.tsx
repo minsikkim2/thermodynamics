@@ -9,12 +9,14 @@ import { ValueReadout } from '../../../../components/ValueReadout'
 import { XYChart } from '../../../../components/XYChart'
 import { useAnimationFrame } from '../../../../hooks/useAnimationFrame'
 import { tooltipStyle, useChartTheme } from '../../../../hooks/useChartTheme'
+import { int, oneOf, useQueryState } from '../../../../hooks/useQueryState'
 import { fmt } from '../../../../lib/format'
 import { einsteinLnOmega } from '../../../../physics/statistical/combinatorics'
 import {
   EnergyExchange,
   exchangeTemperature,
   geometricDistribution,
+  mulberry32,
 } from '../../../../physics/statistical/exchange'
 
 /** 화면(히스토그램·그래프) 갱신 간격 [s] — 시뮬레이션은 매 프레임 돈다 */
@@ -34,53 +36,77 @@ interface Snapshot {
   lnOmega: number
 }
 
-/** 시작 상태: 모든 입자의 에너지가 같다 → 분포를 만드는 방법은 1가지 (ln Ω = 0) */
-function initialSnapshot(N: number, e: number): Snapshot {
-  const counts = new Array<number>(e + 1).fill(0)
-  counts[e] = N
-  return { counts, steps: 0, lnOmega: 0 }
+type History = { x: number; y: number }[]
+
+const takeSnapshot = (sim: EnergyExchange): Snapshot => ({
+  counts: [...sim.counts],
+  steps: sim.steps,
+  lnOmega: sim.lnOmegaOfDistribution(),
+})
+
+/** 시드가 0이면 매번 다른 난수, 그 밖에는 같은 시드 → 같은 결과 (캡처 재현용) */
+const makeRand = (seed: number) => (seed > 0 ? mulberry32(seed) : Math.random)
+
+/** 미리 돌려 둘 때 ln Ω 그래프에 남길 점 수 */
+const PRERUN_POINTS = 200
+
+/**
+ * 시뮬레이션을 새로 만들고, 입자당 교환 횟수 perParticle만큼 미리 진행시킨다.
+ * (URL ?t=300 으로 들어오면 300회 교환한 상태에서 멈춰 있다)
+ */
+function createSim(N: number, e: number, seed: number, perParticle: number) {
+  const sim = new EnergyExchange(N, e, makeRand(seed))
+  const history: History = [{ x: 0, y: 0 }]
+  const total = Math.round(perParticle * N)
+  const chunk = Math.max(1, Math.ceil(total / PRERUN_POINTS))
+  while (sim.steps < total) {
+    sim.step(Math.min(chunk, total - sim.steps))
+    history.push({ x: sim.steps / N, y: sim.lnOmegaOfDistribution() })
+  }
+  return { sim, snap: takeSnapshot(sim), history }
 }
 
 export default function Exchange() {
   const c = useChartTheme()
-  const [N, setN] = useState(500)
-  const [initial, setInitial] = useState(3)
-  const [speed, setSpeed] = useState(SPEEDS[1].value)
+  const [N, setN] = useQueryState('N', 500, int(100, 2000))
+  const [initial, setInitial] = useQueryState('a', 3, int(1, 10))
+  const [speed, setSpeed] = useQueryState('speed', SPEEDS[1].value, oneOf(SPEEDS.map((s) => s.value)))
+  const [seed, setSeed] = useQueryState('seed', 0, int(0, 999999))
+  // 입자당 교환 횟수. 주소로 들어오면 그만큼 미리 진행한 상태로 시작하고, 진행하면 주소도 따라 바뀐다.
+  const [progress, setProgress] = useQueryState('t', 0, int(0, 100000))
   const [playing, setPlaying] = useState(false)
-  const [snap, setSnap] = useState<Snapshot>(() => initialSnapshot(500, 3))
-  const [history, setHistory] = useState<{ x: number; y: number }[]>([{ x: 0, y: 0 }])
-  const simRef = useRef<EnergyExchange | null>(null)
+  const [boot] = useState(() => createSim(N, initial, seed, progress))
+  const [snap, setSnap] = useState<Snapshot>(boot.snap)
+  const [history, setHistory] = useState<History>(boot.history)
+  const simRef = useRef<EnergyExchange>(boot.sim)
   const sinceUi = useRef(0)
 
-  const takeSnapshot = (sim: EnergyExchange) => ({
-    counts: [...sim.counts],
-    steps: sim.steps,
-    lnOmega: sim.lnOmegaOfDistribution(),
-  })
-
-  const reset = (n: number, e: number) => {
-    const sim = new EnergyExchange(n, e)
-    simRef.current = sim
-    setSnap(takeSnapshot(sim))
-    setHistory([{ x: 0, y: 0 }])
+  const reset = (n: number, e: number, s: number) => {
+    const next = createSim(n, e, s, 0)
+    simRef.current = next.sim
+    setSnap(next.snap)
+    setHistory(next.history)
+    setProgress(0)
   }
 
-  // N 또는 초기 에너지가 바뀌면 처음 상태로 되돌린다
-  const changeSetup = (n: number, e: number) => {
+  // N, 초기 에너지, 시드가 바뀌면 처음 상태로 되돌린다
+  const changeSetup = (n: number, e: number, s: number) => {
     setN(n)
     setInitial(e)
+    setSeed(s)
     setPlaying(false)
-    reset(n, e)
+    reset(n, e, s)
   }
 
   useAnimationFrame((dt) => {
-    const sim = (simRef.current ??= new EnergyExchange(N, initial))
+    const sim = simRef.current
     sim.step(speed)
     sinceUi.current += dt
     if (sinceUi.current < UI_INTERVAL) return
     sinceUi.current = 0
     const s = takeSnapshot(sim)
     setSnap(s)
+    setProgress(Math.round(s.steps / sim.N))
     setHistory((h) => {
       const next = [...h, { x: s.steps / sim.N, y: s.lnOmega }]
       // 너무 길어지면 하나 걸러 하나씩 남긴다
@@ -137,7 +163,7 @@ export default function Exchange() {
               type="button"
               onClick={() => {
                 setPlaying(false)
-                reset(N, initial)
+                reset(N, initial, seed)
               }}
               className="rounded-md border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-700"
             >
@@ -148,7 +174,7 @@ export default function Exchange() {
             <span className="text-sm font-medium text-slate-700 dark:text-slate-300">속도 (프레임당 교환 횟수)</span>
             <SegmentedControl ariaLabel="속도" value={speed} onChange={setSpeed} options={SPEEDS} />
           </div>
-          <ParameterSlider label={<>입자 수 <Tex tex="N" /></>} min={100} max={2000} step={100} value={N} onChange={(v) => changeSetup(v, initial)} digits={0} />
+          <ParameterSlider label={<>입자 수 <Tex tex="N" /></>} min={100} max={2000} step={100} value={N} onChange={(v) => changeSetup(v, initial, seed)} digits={0} />
           <ParameterSlider
             label={<>초기 에너지 (입자당 양자 수) <Tex tex="\bar a" /></>}
             unit="ε"
@@ -156,9 +182,22 @@ export default function Exchange() {
             max={10}
             step={1}
             value={initial}
-            onChange={(v) => changeSetup(N, v)}
+            onChange={(v) => changeSetup(N, v, seed)}
             digits={0}
           />
+          <label className="flex items-center justify-between gap-2 text-sm text-slate-700 dark:text-slate-300">
+            <span>
+              난수 시드 <span className="text-xs text-slate-500">(0 = 매번 무작위)</span>
+            </span>
+            <input
+              type="number"
+              min={0}
+              max={999999}
+              value={seed}
+              onChange={(e) => changeSetup(N, initial, Math.min(Math.max(Math.round(Number(e.target.value) || 0), 0), 999999))}
+              className="w-24 rounded border border-slate-300 bg-white px-2 py-0.5 text-right text-sm dark:border-slate-700 dark:bg-slate-900"
+            />
+          </label>
           <div className="grid grid-cols-2 gap-2">
             <ValueReadout label="입자당 교환 횟수" value={fmt(snap.steps / N, 1)} />
             <ValueReadout label="평형 온도 k_BT/ε" value={fmt(tau, 3)} />
@@ -166,7 +205,7 @@ export default function Exchange() {
           <p className="text-xs text-slate-500">총에너지 = {N * initial}ε (항상 일정)</p>
         </ControlPanel>
 
-        <PlotPanel title="에너지 히스토그램과 이론적 볼츠만 분포" height={320}>
+        <PlotPanel title="에너지 히스토그램과 이론적 볼츠만 분포" height={320} capture="histogram">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={hist} margin={{ top: 8, right: 12, bottom: 18, left: 0 }}>
               <CartesianGrid stroke={c.grid} strokeDasharray="3 3" vertical={false} />
@@ -195,6 +234,7 @@ export default function Exchange() {
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <PlotPanel
+          capture="ln-omega"
           title="에너지 분포의 미시상태 수 ln Ω (= S / k_B)"
           height={260}
           footer="전체 양자 수가 고정이므로 계 전체의 Ω(N, q)는 변하지 않습니다. 증가하는 것은 '현재 에너지 분포 {n_k}'를 만드는 미시상태 수이고, 평형 분포가 전체 미시상태의 압도적 다수를 차지합니다."

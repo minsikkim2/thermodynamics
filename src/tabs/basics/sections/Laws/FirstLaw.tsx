@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Arrow } from '../../../../components/Arrow'
 import { ConceptCard } from '../../../../components/ConceptCard'
 import { FormulaBlock } from '../../../../components/FormulaBlock'
@@ -8,14 +7,15 @@ import { SignConventionNote } from '../../../../components/SectionShell'
 import { useChartTheme } from '../../../../hooks/useChartTheme'
 import { fmtSigned } from '../../../../lib/format'
 import { firstLawDeltaU } from '../../../../physics/laws'
+import { num, useQueryState } from '../../../../hooks/useQueryState'
 
 const MAX = 1000 // [J]
 const thickness = (v: number) => 4 + (Math.abs(v) / MAX) * 26
 
 export function FirstLaw() {
   const c = useChartTheme()
-  const [Q, setQ] = useState(600)
-  const [W, setW] = useState(250)
+  const [Q, setQ] = useQueryState('Q', 600, num(-MAX, MAX))
+  const [W, setW] = useQueryState('W', 250, num(-MAX, MAX))
   const dU = firstLawDeltaU(Q, W)
 
   // 계(가운데 상자)

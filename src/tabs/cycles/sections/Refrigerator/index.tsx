@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Arrow } from '../../../../components/Arrow'
 import { FormulaBlock, Tex } from '../../../../components/FormulaBlock'
 import { PlotPanel } from '../../../../components/PlotPanel'
@@ -15,17 +15,20 @@ import { copHeatPump, copRefrigerator } from '../../../../physics/cycles/refrige
 import { CarnotControls } from '../../shared/CarnotControls'
 import { CycleLegTable } from '../../shared/CycleLegTable'
 import { CycleViewer } from '../../shared/CycleViewer'
-import { DEFAULT_CARNOT, T_MAX, T_MIN, type CarnotParams } from '../../shared/carnotParams'
+import { DEFAULT_CARNOT, T_MAX, T_MIN, useCarnotParams, type CarnotParams } from '../../shared/carnotParams'
 import { legColor } from '../../shared/legStyle'
+import { oneOf, useQueryState } from '../../../../hooks/useQueryState'
 
 type Mode = 'refrigerator' | 'heatPump'
+
+const FRIDGE_DEFAULT: CarnotParams = { ...DEFAULT_CARNOT, Th: 300, Tc: 260 }
 
 const COP_Y_MAX = 30
 
 export default function Refrigerator() {
   const c = useChartTheme()
-  const [params, setParams] = useState<CarnotParams>({ ...DEFAULT_CARNOT, Th: 300, Tc: 260 })
-  const [mode, setMode] = useState<Mode>('refrigerator')
+  const [params, setParams] = useCarnotParams(FRIDGE_DEFAULT)
+  const [mode, setMode] = useQueryState<Mode>('mode', 'refrigerator', oneOf(['refrigerator', 'heatPump'] as const))
   const r = useMemo(() => carnotCycle({ ...params, V1: litersToM3(params.V1), reverse: true }), [params])
   const colors = r.legs.map((l) => legColor(l, c, params.Th))
   const Win = -r.Wnet
